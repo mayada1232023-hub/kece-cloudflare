@@ -12,7 +12,57 @@ DESKRIPSI : Konversi HTML ke Cloudflare; dokumen lengkap; style dipindah ke Kece
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KECE - Target Keluarga</title>
-<link rel="stylesheet" href="/assets/css/KeceTargetListCss.css">
+<style>
+.target-list-container { max-width: 1100px; width: 100%; margin: 0 auto; padding: 26px; box-sizing: border-box; background: #f4f7fb; border-radius: 16px; font-family: "Segoe UI", Arial, sans-serif; color: #243447; }
+/* HEADER */
+.target-header { text-align: center; margin-bottom: 24px; }
+.target-header h3 { margin: 0; font-size: 22px; font-weight: 700; color: #164a7f; }
+.target-header p { margin: 7px 0 0; font-size: 13px; color: #6f7d8c; }
+/* LIST */
+.target-list { display: flex; flex-direction: column; gap: 16px; }
+/* ROW */
+.target-row { background: #ffffff; border: 1px solid #e3eaf2; border-radius: 14px; padding: 18px 20px; box-shadow: 0 2px 8px rgba(23, 74, 130, 0.06); transition: border-color 0.2s, box-shadow 0.2s; }
+.target-row:hover { border-color: #9dc0e8; box-shadow: 0 4px 14px rgba(23, 74, 130, 0.10); }
+/* ID TARGET */
+.target-id { display: inline-block; background: #eaf2ff; color: #1d5fa8; font-size: 12px; font-weight: 700; letter-spacing: 0.4px; padding: 5px 12px; border-radius: 999px; margin-bottom: 14px; }
+/* SECTION */
+.target-section { margin-top: 18px; }
+.target-section:first-of-type { margin-top: 0; }
+.target-section-title { margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid #e3eaf2; font-size: 14px; font-weight: 700; color: #164a7f; }
+/* FIELDS */
+.target-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px 16px; }
+.target-field { display: flex; flex-direction: column; min-width: 0; }
+.target-field label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #77879a; margin-bottom: 5px; }
+.target-field input, .target-field textarea { width: 100%; box-sizing: border-box; border: 1px solid #dde5ee; border-radius: 9px; background: #f8fafc; color: #243447; font-size: 13.5px; padding: 9px 11px; outline: none; }
+.target-field input:disabled, .target-field textarea:disabled { background: #f3f5f8; color: #4c5b6d; cursor: not-allowed; }
+.target-field input.editable { background: #ffffff; border-color: #198754; }
+/* ACTIONS */
+.target-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+.target-actions button { border: none; border-radius: 9px; padding: 9px 20px; font-size: 12.5px; font-weight: 700; letter-spacing: 0.3px; cursor: pointer; transition: transform 0.15s, opacity 0.15s, box-shadow 0.15s; }
+.target-actions button:hover { transform: translateY(-1px); }
+.target-actions button:active { transform: translateY(0); }
+/* BUTTON EDIT */
+.btn-edit-target { background: #eaf2ff; color: #1d5fa8; border: 1px solid #cfe0f7; }
+.btn-edit-target:hover { background: #dbe9ff; }
+/* BUTTON SIMPAN */
+.btn-simpan-target { background: linear-gradient(135deg, #198754, #157347); color: #ffffff; box-shadow: 0 3px 10px rgba(25, 135, 84, 0.25); }
+.btn-simpan-target:hover { opacity: 0.94; }
+/* EMPTY STATE */
+.target-empty { text-align: center; padding: 55px 15px; color: #7d8b9b; background: #ffffff; border: 1px dashed #d7e0ea; border-radius: 14px; }
+/* DASHBOARD BUTTON */
+.target-dashboard { display: flex; justify-content: center; margin-top: 24px; }
+.target-dashboard button { background: #164a7f; color: #ffffff; border: none; border-radius: 9px; padding: 11px 30px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.target-dashboard button:hover { background: #123b65; }
+/* MOBILE */
+@media (max-width: 640px) {
+  .target-list-container { padding: 16px; }
+  .target-header h3 { font-size: 19px; }
+  .target-row { padding: 15px 13px; }
+  .target-fields { grid-template-columns: 1fr; }
+  .target-actions { justify-content: stretch; }
+  .target-actions button { flex: 1; }
+}
+</style>
 </head>
 <body>
 <div class="target-list-container">
