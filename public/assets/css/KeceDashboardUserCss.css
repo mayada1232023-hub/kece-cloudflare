@@ -1,0 +1,298 @@
+/*
+FILE        : KeceDashboardUserCss.css
+REVISI      : REV Clodeflare 1.0
+TANGGAL REV : 18-12-2026
+JAM REV     : 16:54 WIB
+STATUS      : MENUNGGU PENYESUAIAN JS/GS
+DESKRIPSI   : Penyesuaian navigasi Dashboard dengan Router.gs REV-3.3,
+              meneruskan id_kel pada seluruh link menu.
+*/
+    :root {
+      --kece-blue: #1769aa;
+      --kece-dark: #124c7c;
+      --kece-light: #eaf3fc;
+      --sidebar-width: 255px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #f4f6f9;
+      font-family: Arial, sans-serif;
+      color: #333;
+    }
+
+    /* HEADER */
+    .kece-header {
+      background: var(--kece-blue);
+      color: white;
+      padding: 20px 25px;
+      text-align: center;
+    }
+
+    .kece-title {
+      font-size: 27px;
+      font-weight: bold;
+      margin-bottom: 20px;
+    }
+
+    .donation-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 25px;
+      text-align: left;
+      max-width: 1100px;
+      margin: auto;
+    }
+
+    .donation-box {
+      padding: 10px 15px;
+    }
+
+    .donation-box h3 {
+      font-size: 21px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .donation-box p {
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .donation-box h4 {
+      font-size: 25px;
+      font-weight: bold;
+      margin: 0;
+    }
+
+    .donation-box h3.family-title {
+      font-size: 20px;
+    }
+
+    /* LAYOUT */
+    .app-layout {
+      display: flex;
+      min-height: calc(100vh - 180px);
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: var(--sidebar-width);
+      min-width: var(--sidebar-width);
+      background: #174f7d;
+      color: white;
+      padding: 15px 0;
+      transition: margin-left .3s ease;
+    }
+
+    .sidebar-brand {
+      padding: 10px 20px 20px;
+      font-size: 16px;
+      font-weight: bold;
+      border-bottom: 1px solid rgba(255,255,255,.2);
+      margin-bottom: 10px;
+    }
+
+    .sidebar a,
+    .sidebar .menu-toggle {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      color: #e9f2fa;
+      text-decoration: none;
+      padding: 11px 20px;
+      border: 0;
+      background: transparent;
+      text-align: left;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .sidebar a:hover,
+    .sidebar .menu-toggle:hover {
+      background: #286b9f;
+      color: white;
+    }
+
+    .sidebar a.active {
+      background: #347eaf;
+      color: white;
+      border-left: 4px solid #fff;
+    }
+
+    .sidebar .menu-heading {
+      color: #a9c9e4;
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      padding: 17px 20px 5px;
+    }
+
+    .sidebar .menu-toggle .arrow {
+      margin-left: auto;
+      transition: transform .2s;
+    }
+
+    .sidebar .menu-toggle[aria-expanded="true"] .arrow {
+      transform: rotate(180deg);
+    }
+
+    .submenu a {
+      padding-left: 48px;
+      font-size: 13px;
+      background: rgba(0,0,0,.10);
+    }
+
+    /* MAIN CONTENT */
+    .main-content {
+      flex: 1;
+      min-width: 0;
+      padding: 25px;
+    }
+
+    .page-heading {
+      font-size: 23px;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+
+    .page-subtitle {
+      color: #777;
+      font-size: 14px;
+      margin-bottom: 25px;
+    }
+
+    .summary-card {
+      border: none;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.06);
+      height: 100%;
+    }
+
+    .summary-card .card-body {
+      padding: 20px;
+    }
+
+    .summary-label {
+      color: #777;
+      font-size: 14px;
+    }
+
+    .summary-value {
+      font-size: 23px;
+      font-weight: bold;
+      margin-top: 8px;
+    }
+
+    .summary-icon {
+      font-size: 27px;
+    }
+
+    .activity-card {
+      border: none;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.06);
+    }
+
+    .activity-card .card-header {
+      background: white;
+      font-weight: bold;
+      padding: 15px 20px;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 15px;
+      color: #888;
+      font-size: 12px;
+    }
+
+    /* MOBILE */
+    .mobile-navbar {
+      display: none;
+      background: var(--kece-dark);
+      padding: 10px 15px;
+      color: white;
+    }
+
+    .mobile-navbar button {
+      background: transparent;
+      border: 1px solid white;
+      color: white;
+      border-radius: 5px;
+      padding: 5px 12px;
+    }
+
+    @media (max-width: 768px) {
+      .mobile-navbar {
+        display: block;
+      }
+
+      .app-layout {
+        position: relative;
+      }
+
+      .sidebar {
+        position: absolute;
+        z-index: 1000;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        margin-left: calc(-1 * var(--sidebar-width));
+        min-height: 100%;
+      }
+
+      .sidebar.show {
+        margin-left: 0;
+      }
+
+      .main-content {
+        width: 100%;
+        padding: 18px 12px;
+      }
+
+      .kece-header {
+        padding: 18px 12px;
+      }
+
+      .kece-title {
+        font-size: 22px;
+      }
+
+      .donation-row {
+        gap: 8px;
+      }
+
+      .donation-box {
+        padding: 8px 5px;
+      }
+
+      .donation-box h3,
+      .donation-box h3.family-title {
+        font-size: 15px;
+      }
+
+      .donation-box p {
+        font-size: 12px;
+      }
+
+      .donation-box h4 {
+        font-size: 19px;
+        overflow-wrap: anywhere;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .donation-row {
+        grid-template-columns: 1fr;
+        gap: 5px;
+      }
+
+      .donation-box {
+        border-bottom: 1px solid rgba(255,255,255,.2);
+      }
+    }
