@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kece - Uji Koneksi</title>
+</head>
+<body style="font-family: sans-serif; max-width: 480px; margin: 40px auto; padding: 0 16px;">
+  <h1>Kece - Uji Koneksi</h1>
+  <button id="btnPing">Ping</button>
+  <pre id="hasil" style="background:#f4f4f4; padding:12px; margin-top:16px;">Belum ada hasil.</pre>
+
+  <script src="/assets/js/api.js"></script>
+  <script>
+    document.getElementById("btnPing").addEventListener("click", async function () {
+      const kotak = document.getElementById("hasil");
+      kotak.textContent = "Memanggil...";
+      try {
+        const data = await kecePanggil("ping", {});
+        kotak.textContent = "BERHASIL:\n" + JSON.stringify(data, null, 2);
+      } catch (e) {
+        kotak.textContent = "GAGAL: " + e.message;
+      }
+    });
+  </script>
+</body>
+</html>
