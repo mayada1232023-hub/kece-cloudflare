@@ -1,0 +1,171 @@
+<!--
+FILE        : KeceDashboardUser.html
+REVISI      : REV Cloudflare 1.0
+TANGGAL REV : 19-12-2026
+JAM REV     : 20:35 WIB
+DESKRIPSI   : Konversi ke Cloudflare Workers: jalur script dibuat absolut, tambah api.js, link Login diberi id linkLogout dan diarahkan ke "/"; struktur dashboard dipertahankan; disimpan sebagai public/pages/KeceDashboardUser.html.
+-->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KeceDashboardUser | Keluarga Cerdas</title>
+<!-- Bootstrap 5 -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<!-- Bootstrap Icons -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<link href="/public/assets/css/KeceDashboardUserCss.css" rel="stylesheet">
+</head>
+<body>
+<!-- HEADER -->
+<header class="kece-header">
+  <div class="kece-title">KECE - Keluarga Cerdas</div>
+  <div class="donation-row">
+    <!-- DONASI LEMBAGA -->
+    <div class="donation-box">
+      <h3 id="namaLembaga">...Sedang memuat nama Masjid/Lembaga...</h3>
+      <p>Total Infaq,Sodakoh/Donasi dari Keluarga Cerdas:</p>
+      <h4 id="totDonasiLembaga">...Sedang memuat total donasi...</h4>
+    </div>
+    <!-- DONASI KELUARGA -->
+    <div class="donation-box">
+      <p>. </p>
+      <p class="family-title" id="namaKeluargaDonasi">..Sedang memuat nama keluarga...</p>
+      <h4 id="totDonasiKeluarga">...Sedang memuat total donasi...</h4>
+    </div>
+  </div>
+</header>
+<!-- MOBILE NAVBAR -->
+<div class="mobile-navbar">
+  <button onclick="toggleSidebar()">
+    <i class="bi bi-list"></i> Menu
+  </button>
+  <span class="ms-2">KECE - Dashboard</span>
+</div>
+<div class="app-layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand"><i class="bi bi-grid-fill me-2"></i> DASHBOARD KECE</div>
+    <div class="sidebar-brand"><i class="bi bi-grid-fill me-3"></i> Menu Utama</div>
+    <div class="menu-heading">KELUARGA</div>
+    <button class="menu-toggle" data-bs-toggle="collapse" data-bs-target="#menuKeluarga" aria-expanded="false"><i class="bi bi-people me-3"></i> Keluarga <i class="bi bi-chevron-down arrow"></i></button>
+    <div class="collapse submenu" id="menuKeluarga" data-bs-parent="#sidebar">
+      <a href="KeceAnggota.html"><i class="bi bi-person me-2"></i> Tambah Anggota</a>
+      <a href="KeceAnggotaList.html"><i class="bi bi-person me-2"></i> Lihat Anggota</a>
+      <a href="KeceDataRT.html"><i class="bi bi-house me-2"></i> Data Rumah Tangga</a>
+      <a href="KeceDataRTList.html"><i class="bi bi-house me-2"></i> Lihat Data Rumah Tangga</a>
+      <a href="KeceLembaga.html"><i class="bi bi-house me-2"></i>Sosial</a>
+    </div>
+    <div class="menu-heading">ASET KELUARGA</div>
+    <button class="menu-toggle" data-bs-toggle="collapse" data-bs-target="#menuAset" aria-expanded="false"><i class="bi bi-box-seam me-3"></i> Aset Keluarga <i class="bi bi-chevron-down arrow"></i></button>
+    <div class="collapse submenu" id="menuAset" data-bs-parent="#sidebar">
+      <a href="KeceAsetKendaraan.html"><i class="bi bi-car-front me-2"></i> Kendaraan</a>
+      <a href="KeceAsetKendList.html"><i class="bi bi-car-front me-2"></i> Lihat Aset Kendaraan</a>
+      <a href="KeceAsetElektrik.html"><i class="bi bi-plug me-2"></i> Elektronik & Elektrik</a>
+      <a href="KeceAsetElekList.html"><i class="bi bi-plug me-2"></i> Lihat Aset Elektronik</a>
+      <a href="KeceAsetLain.html"><i class="bi bi-boxes me-2"></i> Aset Lain</a>
+      <a href="KeceAsetLainList.html"><i class="bi bi-boxes me-2"></i> Lihat Aset Lain</a>
+      <a href="KeceAsetMainten.html"><i class="bi bi-tools me-2"></i> Pemeliharaan</a>
+      <a href="KeceAsetMaintenList.html"><i class="bi bi-tools me-2"></i> Lihat Data Pemeliharaan</a>
+      <a href="KeceDok.html"><i class="bi bi-file-earmark-text me-2"></i> Dokumen</a>
+      <a href="KeceDokList.html"><i class="bi bi-file-earmark-text me-2"></i> Lihat Dokumen</a>
+    </div>
+    <div class="menu-heading">KEUANGAN</div>
+    <button class="menu-toggle" data-bs-toggle="collapse" data-bs-target="#menuKeuangan" aria-expanded="false"><i class="bi bi-wallet2 me-3"></i> Keuangan <i class="bi bi-chevron-down arrow"></i></button>
+    <div class="collapse submenu" id="menuKeuangan" data-bs-parent="#sidebar">
+      <a href="KeceJurnalIn.html"><i class="bi bi-journal-text me-2"></i> Entry Pemasukan</a>
+      <a href="KeceJurnalInList.html"><i class="bi bi-journal-text me-2"></i> Lihat Pemasukan</a>
+      <a href="KeceJurnalOut.html"><i class="bi bi-journal-text me-2"></i> Entry Pengeluaran</a>
+      <a href="KeceJurnalOutList.html"><i class="bi bi-journal-text me-2"></i> Lihat Pengeluaran</a>
+      <a href="KeceAnggaran.html"><i class="bi bi-cash-stack me-2"></i> Anggaran</a>
+      <a href="KeceAnggaranList.html"><i class="bi bi-cash-stack me-2"></i> Lihat Anggaran</a>
+      <a href="KeceTarget.html"><i class="bi bi-bullseye me-2"></i> Impian Keluarga</a>
+      <a href="KeceTargetList.html"><i class="bi bi-bullseye me-2"></i> Lihat Impian Keluarga</a>
+      <a href="?page=evaluasi"><i class="bi bi-graph-up me-2"></i> Evaluasi</a>
+    </div>
+    <a href="/" id="linkLogout" class="active"><i class="bi bi-speedometer2 me-3"></i>Login</a>
+  </aside>
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <div class="page-heading">Selamat Datang di Jurnal Keluarga Cerdas</div>
+    <div class="page-subtitle">Ringkasan kondisi keuangan keluarga Anda.</div>
+    <!-- RINGKASAN KEUANGAN -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-4">
+        <div class="card summary-card">
+          <div class="card-body">
+            <div class="d-flex justify-content-between">
+              <div>
+                <div class="summary-label">Uang Masuk</div>
+                <div class="summary-value text-success" id="labelUangMasuk">Rp 0</div>
+              </div>
+              <i class="bi bi-arrow-down-circle summary-icon text-success"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card summary-card">
+          <div class="card-body">
+            <div class="d-flex justify-content-between">
+              <div>
+                <div class="summary-label">Uang Keluar</div>
+                <div class="summary-value text-danger" id="labelUangKeluar">Rp 0</div>
+              </div>
+              <i class="bi bi-arrow-up-circle summary-icon text-danger"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card summary-card">
+          <div class="card-body">
+            <div class="d-flex justify-content-between">
+              <div>
+                <div class="summary-label">Sisa Saldo</div>
+                <div class="summary-value text-primary" id="labelSisaUang">Rp 0</div>
+              </div>
+              <i class="bi bi-wallet summary-icon text-primary"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- INFORMASI DASHBOARD -->
+    <div class="row g-3">
+      <div class="col-lg-7">
+        <div class="card activity-card">
+          <div class="card-header">
+            <i class="bi bi-clock-history me-2"></i> Tabungan Keluarga
+          </div>
+          <div class="card-body">
+            <p id="labelTabunganKeluarga" class="text-muted mb-0">Belum ada Rp untuk ditampilkan.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="card activity-card">
+        <div class="card-header">
+          <i class="bi bi-bullseye me-2"></i> Impian Keluarga
+        </div>
+        <div class="card-body">
+          <p class="text-muted mb-0" id="labelTargetKeluarga">Belum ada target untuk ditampilkan.</p>
+        </div>
+      </div>
+    </div>
+    <div class="footer mt-4">Keluarga Cerdas - KECE | V1.0</div>
+  </main>
+</div>
+<!-- BOOTSTRAP JAVASCRIPT -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function toggleSidebar() { document.getElementById('sidebar').classList.toggle('show'); }
+</script>
+<!-- CONTEXT KELUARGA: id_kel = boundary utama READ -->
+<input type="hidden" id="id_kel" name="id_kel" value="">
+<script src="/assets/js/api.js"></script>
+<script src="/public/assets/js/KeceDashboardUserJs.js"></script>
+</body>
+</html>
