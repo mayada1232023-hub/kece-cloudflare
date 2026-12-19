@@ -1,27 +1,72 @@
+<!--
+FILE        : KeceLoginUser.html
+REVISI      : REV Cloudflare-3.0
+TANGGAL REV : 19-12-2026
+JAM REV     : 19:50 WIB
+DESKRIPSI   : Konversi ke Cloudflare Workers (Static Assets): disimpan sebagai public/index.html; muat api.js; jalur script dan tautan dibuat absolut; struktur form login dipertahankan.
+-->
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kece - Uji Koneksi</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+body { background: #f4f6f9; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 12px; }
+.login-box { width: 100%; max-width: 420px; }
+.login-card { border: 0; border-radius: 14px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); }
+.login-title { color: #174a8b; font-weight: 700; }
+.form-control { min-height: 44px; }
+#btnLogin { min-height: 44px; font-weight: 600; }
+.login-links a { text-decoration: none; }
+.login-links a:hover { text-decoration: underline; }
+#loginMessage:empty { display: none; }
+</style>
 </head>
-<body style="font-family: sans-serif; max-width: 480px; margin: 40px auto; padding: 0 16px;">
-  <h1>Kece - Uji Koneksi</h1>
-  <button id="btnPing">Ping</button>
-  <pre id="hasil" style="background:#f4f4f4; padding:12px; margin-top:16px;">Belum ada hasil.</pre>
-
-  <script src="/assets/js/api.js"></script>
-  <script>
-    document.getElementById("btnPing").addEventListener("click", async function () {
-      const kotak = document.getElementById("hasil");
-      kotak.textContent = "Memanggil...";
-      try {
-        const data = await kecePanggil("ping", {});
-        kotak.textContent = "BERHASIL:\n" + JSON.stringify(data, null, 2);
-      } catch (e) {
-        kotak.textContent = "GAGAL: " + e.message;
-      }
-    });
-  </script>
+<body>
+<main class="login-box">
+<header class="text-center mb-4">
+<h3 class="login-title">Keluarga Cerdas</h3>
+<p class="text-secondary mb-0">Silakan masuk ke akun Anda</p>
+</header>
+<section class="card login-card">
+<div class="card-body p-4 p-sm-5">
+<h5 class="text-center mb-4">Login</h5>
+<div id="loginMessage" class="alert" role="status" aria-live="polite"></div>
+<form id="loginForm" autocomplete="on">
+<div class="mb-3">
+<label for="nama_kel" class="form-label">Nama Keluarga</label>
+<input type="text" id="nama_kel" name="nama_kel" class="form-control" placeholder="Masukkan Nama Keluarga" required maxlength="100">
+</div>
+<div class="mb-3">
+<label for="kelurahan" class="form-label">Kelurahan</label>
+<input type="text" id="kelurahan" name="kelurahan" class="form-control" placeholder="Masukkan Nama Kelurahan" required maxlength="100">
+</div>
+<div class="mb-3">
+<label for="nohp_kel" class="form-label">No. HP Keluarga</label>
+<input type="tel" id="nohp_kel" name="nohp_kel" class="form-control" placeholder="+62 81298767891" autocomplete="tel" required maxlength="20">
+</div>
+<div class="mb-3">
+<div class="input-group">
+<input type="password" id="password" name="password" class="form-control" placeholder="Masukkan Password" autocomplete="current-password" required>
+<button type="button" id="btnTogglePassword" class="btn btn-outline-secondary" aria-label="Tampilkan password" aria-pressed="false">Lihat</button>
+</div>
+</div>
+<div class="d-grid mb-3">
+<button class="btn btn-primary" type="submit" id="btnLogin">Masuk</button>
+</div>
+<div class="login-links text-center mt-3" id="loginLinks">
+<p class="mb-2">Belum punya akun? <a href="/pages/KeceDaftar.html" id="linkDaftar">Daftar di sini</a></p>
+<p class="mb-0"><a href="/pages/KeceLoginGantiPassword.html" id="linkGantiPassword">Ganti Password</a></p>
+</div>
+</form>
+</div>
+</section>
+<footer class="text-center mt-4">
+<small class="text-secondary">© 2026 Keluarga Cerdas Indonesia</small>
+</footer>
+</main>
+<script src="/assets/js/api.js"></script>
+<script src="/assets/js/KeceLoginUserJs.js"></script>
 </body>
 </html>
