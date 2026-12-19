@@ -1,0 +1,103 @@
+/*
+FILE        : KeceLembagaCss.css
+REVISI      : REV Cloudflare 1.0
+TANGGAL REV : 19-12-2026
+JAM REV     : 23:20 WIB
+DESKRIPSI   : Konversi dari KeceLembagaCss.html (REV 1.0, Layout Form Daftar PASS) ke file .css; tag style dihapus; seluruh deklarasi dan urutan aturan dipertahankan, hanya format dirapikan.
+*/
+* { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+body {
+  margin: 0; padding: 30px 16px; min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; color: #2c3e50;
+  background: linear-gradient(135deg, #e8f8ee 0%, #e5f3fb 50%, #d9edf9 100%);
+}
+/* MAIN CARD */
+.card { width: 100%; max-width: 920px; padding: 32px; background: #ffffff; border: 1px solid #e7ebef; border-radius: 16px; box-shadow: 0 10px 30px rgba(44, 62, 80, 0.08), 0 2px 8px rgba(44, 62, 80, 0.04); }
+/* HEADER */
+.card > h2 { margin: -32px -32px 0; padding: 22px 20px 0; color: #ffffff; background: #2980b9; text-align: center; font-size: 23px; font-weight: 700; border-radius: 16px 16px 0 0; }
+.card > .sub-title { margin: 0 -32px 26px; padding: 8px 20px 18px; color: #eaf4fb; background: #2980b9; text-align: center; }
+/* FORM SECTION */
+.form-section { margin-bottom: 22px; padding: 20px; border: 1px solid #e8edf1; border-radius: 10px; background: #ffffff; }
+.section-title { margin: 0 0 18px; padding-bottom: 11px; border-bottom: 1px solid #e8edf1; color: #2980b9; font-size: 14px; font-weight: 700; line-height: 1.4; }
+/* GRID */
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; row-gap: 2px; }
+.full-width { grid-column: 1 / -1; }
+/* FORM GROUP */
+.form-group { min-width: 0; margin-bottom: 16px; }
+.form-group:last-child { margin-bottom: 0; }
+label { display: block; margin-bottom: 7px; color: #34495e; font-size: 13px; font-weight: 600; line-height: 1.5; }
+/* INPUT & SELECT */
+input, select {
+  display: block; width: 100%; height: 42px; padding: 0 12px; border: 1px solid #d5dce3; border-radius: 7px; outline: none;
+  color: #2c3e50; background: #ffffff; font-size: 13px;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+input::placeholder { color: #a3adb7; }
+input:hover, select:hover { border-color: #b8c3ce; }
+input:focus, select:focus { border-color: #3498db; box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.12); }
+select:disabled { border-color: #e0e5e9; color: #9aa5af; background: #f4f6f8; cursor: not-allowed; }
+/* INPUT CUSTOM / LAINNYA */
+.input-other { display: none; margin-top: 8px; border-color: #f39c12; background: #fffaf2; }
+.input-other:focus { border-color: #f39c12; box-shadow: 0 0 0 3px rgba(243, 156, 18, 0.12); }
+/* WHATSAPP */
+.phone-input-group {
+  display: flex; align-items: center; width: 100%; height: 42px; overflow: hidden; border: 1px solid #d5dce3; border-radius: 7px; background: #ffffff;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.phone-input-group:hover { border-color: #b8c3ce; }
+.phone-input-group:focus-within { border-color: #3498db; box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.12); }
+.phone-prefix { display: flex; align-items: center; align-self: stretch; padding: 0 13px; border-right: 1px solid #d5dce3; color: #34495e; background: #f1f4f6; font-size: 13px; font-weight: 600; user-select: none; }
+.phone-input-group input { flex: 1; width: 0; min-width: 0; height: 100%; padding: 0 12px; border: 0; border-radius: 0; outline: none; box-shadow: none; }
+.phone-input-group input:focus { border: 0; outline: none; box-shadow: none; }
+/* ALERT */
+.alert { display: none; margin-bottom: 20px; padding: 12px 14px; border-radius: 7px; font-size: 13px; line-height: 1.5; }
+.alert-danger { border: 1px solid #f3c4c8; color: #b4232d; background: #fff1f2; }
+.alert-success { border: 1px solid #bde5c9; color: #18743a; background: #edf9f1; }
+/* PASSWORD */
+#password_kel, #password_konfirmasi { letter-spacing: 0.3px; }
+/* BUTTON */
+.form-actions { margin-top: 8px; }
+.btn {
+  display: block; width: 100%; min-height: 46px; padding: 11px 16px; border: none; border-radius: 7px; color: #ffffff; background: #27ae60;
+  font-size: 14px; font-weight: 700; letter-spacing: 0.2px; cursor: pointer;
+  transition: background-color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
+}
+.btn:hover { background: #219150; transform: translateY(-1px); box-shadow: 0 5px 14px rgba(39, 174, 96, 0.22); }
+.btn:active { background: #1e7e45; transform: translateY(1px); box-shadow: none; }
+.btn:disabled { color: #ffffff; background: #95a5a6; opacity: 0.65; cursor: not-allowed; transform: none; box-shadow: none; }
+#btnSubmit { background: #27ae60; }
+#btnSubmit:hover { background: #219150; transform: translateY(-1px); box-shadow: 0 5px 14px rgba(39, 174, 96, 0.22); }
+#returnToLogin { background: #2980b9; }
+#returnToLogin:hover { background: #216a9b; transform: translateY(-1px); box-shadow: 0 5px 14px rgba(41, 128, 185, 0.22); }
+/* RESPONSIVE */
+@media (max-width: 640px) {
+  body { padding: 16px 10px; }
+  .card { padding: 22px 16px; border-radius: 12px; }
+  h2 { font-size: 20px; }
+  .sub-title { margin-top: 7px; }
+  .form-section { margin-bottom: 18px; padding: 16px 13px; }
+  .form-grid { grid-template-columns: minmax(0, 1fr); column-gap: 0; }
+  .full-width { grid-column: auto; }
+  .form-group { margin-bottom: 16px; }
+  input, select, .phone-input-group { height: 44px; }
+  .phone-input-group input { height: 100%; }
+  .btn { min-height: 46px; }
+  .page-header { margin: -22px -16px 22px; padding: 20px 14px; }
+}
+/* TOMBOL DASHBOARD DAN SIMPAN */
+.form-actions { display: flex; justify-content: space-between; align-items: center; gap: 16px; width: 100%; margin-top: 8px; }
+#returnToDashboard, #btnSubmit {
+  display: inline-flex; align-items: center; justify-content: center; width: 220px; max-width: 48%; min-height: 46px;
+  margin: 0; padding: 11px 16px; border: none; border-radius: 7px; color: #ffffff; font-size: 14px; font-weight: 700; cursor: pointer;
+}
+#returnToDashboard { background: #2980b9; }
+#btnSubmit { background: #27ae60; }
+#returnToDashboard:hover { background: #216a9b; }
+#btnSubmit:hover { background: #219150; }
+/* LABEL DAN PLACEHOLDER CUSTOM */
+[id$="_custom_container"] label, #lembagaForCustomContainer label { color: #219150; font-weight: 700; }
+input[id$="_custom"]::placeholder, #lembagaForCustom::placeholder { color: #219150; opacity: 1; }
+/* KETERANGAN */
+label[for="keterangan"] { display: block; width: 100%; }
+textarea { display: block; width: 100%; min-height: 90px; padding: 10px 12px; border: 1px solid #d5dce3; border-radius: 7px; outline: none; color: #2c3e50; background: #ffffff; font-size: 13px; resize: vertical; }
+textarea:focus { border-color: #3498db; box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.12); }
+textarea::placeholder { color: #a3adb7; }
