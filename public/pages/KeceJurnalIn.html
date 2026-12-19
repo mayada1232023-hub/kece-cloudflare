@@ -1,0 +1,138 @@
+<!--
+FILE        : KeceJurnalIn.html
+REV         : REV Cloudflare 1.0
+TGL REV     : 19-12-2026
+JAM REV     : 23:50 WIB
+DESKRIPSI   : Konversi HTML ke Cloudflare; include diganti link CSS dan api.js sebelum KeceJurnalInJs.js; id_kel dibaca JS dari input atau ?id=; struktur REV-1.1 (PASS) dipertahankan; disimpan sebagai public/pages/KeceJurnalIn.html.
+STATUS      : Konversi HTML; menunggu pengujian
+-->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jurnal Keluarga — Entry Pemasukan</title>
+<link rel="stylesheet" href="/assets/css/KeceJurnalInCss.css">
+</head>
+<body>
+<!-- CONTEXT KELUARGA: id_kel = boundary utama READ/WRITE -->
+<input type="hidden" id="id_kel" name="id_kel" value="">
+<main class="jurnal-page">
+<!-- ================= HEADER ================= -->
+<header class="step-header">
+<h1 class="step-title">Jurnal Keluarga</h1>
+<p class="step-subtitle">Catat Pemasukan Keluarga</p>
+<!-- SALDO DARI KECE SALDO -->
+<div class="saldo-card">
+<span class="saldo-label">Saldo Tersedia</span>
+<div id="saldoValue" class="saldo-value">Rp 0</div>
+</div>
+</header>
+<!-- ============ PILIH PENCATAT ============ -->
+<section id="entryContextCard" class="form-card">
+<div class="field">
+<label class="field-label" for="selectEntryOleh">Dicatat oleh:</label>
+<p class="form-description">Pilih nama yang melakukan pencatatan.</p>
+<select id="selectEntryOleh" class="field-select">
+<option value="">-- Pilih siapa yang entry --</option>
+</select>
+</div>
+</section>
+<!-- ============ FORM ENTRY PEMASUKAN ============ -->
+<section id="formPemasukan" class="form-card" style="display:block;">
+<div class="form-card-header">
+<h4 class="form-title">Catat Pemasukan</h4>
+<p class="form-description">Masukkan pemasukan keluarga yang diterima.</p>
+</div>
+<!-- TANGGAL TRANSAKSI DAN DASAR PEMERIKSAAN PERIODE -->
+<div class="field">
+<label class="field-label" for="inputTanggalPemasukan">Tanggal</label>
+<input type="date" id="inputTanggalPemasukan" class="field-input">
+</div>
+<!-- ============ PEMASUKAN UTAMA ============ -->
+<section id="formPemasukanUtama" class="form-card">
+<div class="form-card-header">
+<h4 class="form-title">Pemasukan Utama</h4>
+</div>
+<div class="field">
+<label class="field-label" for="selectSumberUtama">Sumber Pemasukan Utama dari</label>
+<select id="selectSumberUtama" class="field-select">
+<option value="">-- Pilih Sumber Utama --</option>
+</select>
+</div>
+<div id="sumberCustomUtamaContainer" class="field" style="display:none;">
+<label class="field-label" for="inputSumberCustomUtama">Isi Sumber Utama yang lain</label>
+<input type="text" id="inputSumberCustomUtama" class="field-input" placeholder="Ketik sumber Utama yang lain" autocomplete="off">
+</div>
+<div class="field">
+<label class="field-label" for="inputNominalUtama">Nilai Pemasukan Utama</label>
+<div class="nominal-box">
+<span class="nominal-prefix">Rp</span>
+<input type="text" id="inputNominalUtama" class="field-input nominal-input" placeholder="0" autocomplete="off">
+</div>
+</div>
+</section>
+<!-- ============ PEMASUKAN TAMBAHAN ============ -->
+<section id="formPemasukanTambahan" class="form-card">
+<div class="form-card-header">
+<h4 class="form-title">Pemasukan Tambahan</h4>
+</div>
+<div class="field">
+<label class="field-label" for="selectSumberLain">Sumber Pemasukan Tambahan dari:</label>
+<select id="selectSumberLain" class="field-select">
+<option value="">-- Pilih Sumber tambahan --</option>
+</select>
+</div>
+<div id="sumberCustomLainContainer" class="field" style="display:none;">
+<label class="field-label" for="inputSumberCustomLain">Nama Sumber Tambahan yang lain</label>
+<input type="text" id="inputSumberCustomLain" class="field-input" placeholder="Ketik sumber pemasukan yang lain" autocomplete="off">
+</div>
+<div class="field">
+<label class="field-label" for="inputNominalLain">Nilai Pemasukan Tambahan</label>
+<div class="nominal-box">
+<span class="nominal-prefix">Rp</span>
+<input type="text" id="inputNominalLain" class="field-input nominal-input" placeholder="0" autocomplete="off">
+</div>
+</div>
+</section>
+<!-- KETERANGAN -->
+<div class="field">
+<label class="field-label" for="inputKet">Keterangan</label>
+<textarea id="inputKet" class="field-textarea" placeholder="Misal, Gaji Bulan Nov atau Hasil Jualan"></textarea>
+</div>
+<!-- PREVIEW PEMASUKAN -->
+<section class="preview-card">
+<h3 class="preview-title">Hasil pencatatan</h3>
+<div class="preview-row">
+<span class="preview-key">Tanggal</span>
+<span id="prevTanggalPemasukan" class="preview-value">-</span>
+</div>
+<div class="preview-row">
+<span class="preview-key">Pemasukan Utama dari</span>
+<span id="prevSumberUtama" class="preview-value">-</span>
+</div>
+<div class="preview-row">
+<span class="preview-key">Nilai Pemasukan Utama</span>
+<span id="prevNominalUtama" class="preview-value">Rp 0</span>
+</div>
+<div class="preview-row">
+<span class="preview-key">Pemasukan Tambahan dari</span>
+<span id="prevSumberLain" class="preview-value">-</span>
+</div>
+<div class="preview-row">
+<span class="preview-key">Nilai Pemasukan Tambahan</span>
+<span id="prevNominalLain" class="preview-value">Rp 0</span>
+</div>
+<div class="preview-row">
+<span class="preview-key">Pencatat</span>
+<span id="prevPencatatPemasukan" class="preview-value">-</span>
+</div>
+<button type="button" id="btnSimpanPemasukan" class="btn-">Simpan</button>
+<button type="button" onclick="returnToDashboard()">Dashboard</button>
+</section>
+</section>
+</main>
+<script src="/assets/js/api.js"></script>
+<script src="/assets/js/KeceJurnalInJs.js"></script>
+</body>
+</html>
