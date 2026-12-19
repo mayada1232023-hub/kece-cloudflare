@@ -1,0 +1,36 @@
+<!--
+FILE    : KeceTargetList.html
+REV     : REV Cloudflare 1.0
+TGL REV : 19-12-2026
+JAM REV : 23:40 WIB
+STATUS  : Konversi HTML; menunggu pengujian
+DESKRIPSI : Konversi HTML ke Cloudflare; dokumen lengkap; style dipindah ke KeceTargetListCss.css; api.js sebelum KeceTargetListJs.js; struktur Rev1.0 dipertahankan; disimpan sebagai public/pages/KeceTargetList.html.
+-->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KECE - Target Keluarga</title>
+<link rel="stylesheet" href="/assets/css/KeceTargetListCss.css">
+</head>
+<body>
+<div class="target-list-container">
+  <!-- HEADER -->
+  <div class="target-header">
+    <h3>Impian Keluarga Cerdas</h3>
+    <p>Kelola dan pantau pencapaian Impian keluarga Anda</p>
+  </div>
+  <!-- LIST -->
+  <div id="targetList" class="target-list"></div>
+  <!-- EMPTY STATE -->
+  <div id="targetEmpty" class="target-empty" style="display:none;">Belum ada data target.</div>
+  <!-- BUTTON DASHBOARD -->
+  <div class="target-dashboard">
+    <button type="button" onclick="kembaliKeDashboard()">Dashboard</button>
+  </div>
+</div>
+<script src="/assets/js/api.js"></script>
+<script src="/assets/js/KeceTargetListJs.js"></script>
+</body>
+</html>
