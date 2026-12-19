@@ -1,0 +1,112 @@
+<!--
+FILE        : KeceLembaga.html
+REVISI      : REV Cloudflare 1.0
+TANGGAL REV : 19-12-2026
+JAM REV     : 22:40 WIB
+DESKRIPSI   : Konversi HTML ke Cloudflare; include diganti link CSS dan api.js sebelum KeceLembagaJs.js; id_kel diambil dari ?id= oleh getIdKel(); struktur form REV-1.1 PASS dipertahankan; disimpan sebagai public/pages/KeceLembaga.html.
+-->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Investasi Keluarga Cerdas - KECE</title>
+  <link rel="stylesheet" href="/assets/css/KeceLembagaCss.css">
+</head>
+<body>
+  <div class="card">
+    <h2>Investasi Keluarga Cerdas</h2>
+    <div class="sub-title">Dengan rajin memberi, percayalah akan menerima lebih banyak lagi</div>
+    <div id="alertMsg" class="alert"></div>
+    <input type="hidden" id="id_kel" value="">
+    <form id="lembagaForm" onsubmit="handleFormSubmit(event)">
+      <!-- Identitas Lembaga -->
+      <div class="form-group">
+        <label for="nama_lembaga">Nama Lembaga</label>
+        <select id="nama_lembaga" name="nama_lembaga" required>
+          <option value="">...Sedang memuat data...</option>
+        </select>
+      </div>
+      <!-- Input Tujuan Lembaga CUSTOM -->
+      <div id="lembagaForCustomContainer" class="form-group" style="display:none;">
+        <label for="lembagaForCustom">Isi Tujuan Lembaga Pilihanmu</label>
+        <input type="text" id="lembagaForCustom" name="lembagaForCustom" placeholder="Ketik nama lembaga tujuan" autocomplete="off">
+      </div>
+      <!-- Identitas PIC -->
+      <div class="form-group">
+        <label for="pic_lembaga">Nama PIC Lembaga</label>
+        <input type="text" id="pic_lembaga" name="pic_lembaga" placeholder="Contoh: Hj. Mukmin Sibarani" required>
+      </div>
+      <!-- Nomor Telepon PIC -->
+      <div class="row">
+        <div class="col form-group">
+          <label for="nohp_pic">No. Telepon / WhatsApp Pengurus</label>
+          <div class="phone-input-group">
+            <span class="phone-prefix">+62</span>
+            <input type="tel" id="nohp_pic" name="nohp_pic" placeholder="812 9876 5432" required oninput="sanitizePhoneInput(this)">
+          </div>
+        </div>
+      </div>
+      <!-- Nomor Rekening -->
+      <div class="form-group">
+        <label for="norek_lembaga">Nomor Rekening</label>
+        <input type="text" id="norek_lembaga" name="norek_lembaga" placeholder="Contoh: BSI 77778324" required>
+      </div>
+      <!-- Hierarki Wilayah -->
+      <h4>Alamat Lembaga:</h4>
+      <!-- Provinsi -->
+      <div class="form-group">
+        <label for="provinsi">Provinsi</label>
+        <select id="provinsi" name="provinsi" onchange="onProvChange()" required>
+          <option value="">-- ...Sedang memuat Provinsi... --</option>
+        </select>
+      </div>
+      <!-- Kabupaten/Kota -->
+      <div class="form-group mb-3">
+        <label for="kabupaten_kota" class="form-label">Kabupaten / Kota</label>
+        <select class="form-select" id="kabupaten_kota" name="kabupaten_kota" onchange="onKabChange()" required>
+          <option value="">-- Pilih Kabupaten / Kota --</option>
+        </select>
+        <div id="kabupaten_kota_custom_container" style="display:none;">
+          <label for="kabupaten_kota_custom" class="form-label">Ketik Nama Kabupaten/Kota Baru</label>
+          <input type="text" class="form-control mt-2" id="kabupaten_kota_custom" name="kabupaten_kota_custom" placeholder="Ketik Nama Kabupaten/Kota..." autocomplete="address-level2">
+        </div>
+      </div>
+      <!-- Kecamatan -->
+      <div class="form-group mb-3">
+        <label for="kecamatan" class="form-label">Kecamatan</label>
+        <select class="form-select" id="kecamatan" name="kecamatan" onchange="onKecChange()" required>
+          <option value="">-- Pilih Kecamatan --</option>
+        </select>
+        <div id="kecamatan_custom_container" style="display:none;">
+          <label for="kecamatan_custom" class="form-label">Ketik Nama Kecamatan Baru</label>
+          <input type="text" class="form-control mt-2" id="kecamatan_custom" name="kecamatan_custom" placeholder="Ketik Nama Kecamatan..." autocomplete="off">
+        </div>
+      </div>
+      <!-- Kelurahan/Desa -->
+      <div class="form-group mb-3">
+        <label for="kelurahan_desa" class="form-label">Kelurahan / Desa</label>
+        <select class="form-select" id="kelurahan_desa" name="kelurahan_desa" onchange="onKelChange()" required>
+          <option value="">-- Pilih Kelurahan --</option>
+        </select>
+        <div id="kelurahan_desa_custom_container" style="display:none;">
+          <label for="kelurahan_desa_custom" class="form-label">Entry Kelurahan/Desa Baru</label>
+          <input type="text" class="form-control mt-2" id="kelurahan_desa_custom" name="kelurahan_desa_custom" placeholder="Ketik Nama Kelurahan/Desa..." autocomplete="off">
+        </div>
+      </div>
+      <!-- Keterangan -->
+      <div class="form-group">
+        <label for="keterangan">Keterangan</label>
+        <textarea id="keterangan" name="keterangan" placeholder="Tambahkan keterangan jika diperlukan" rows="3"></textarea>
+      </div>
+      <!-- Tombol Aksi -->
+      <div class="form-actions">
+        <button type="button" id="returnToDashboard">Dashboard</button>
+        <button type="submit" id="btnSubmit">Simpan</button>
+      </div>
+    </form>
+  </div>
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/KeceLembagaJs.js"></script>
+</body>
+</html>
