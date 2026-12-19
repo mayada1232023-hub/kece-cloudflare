@@ -1,7 +1,9 @@
 {
-  "name": "kece",
+  "name": "kece-cloudflare",
   "main": "src/index.js",
   "compatibility_date": "2026-12-19",
+  "workers_dev": true,
+  "preview_urls": false,
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
