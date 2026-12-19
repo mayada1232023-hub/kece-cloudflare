@@ -1,0 +1,430 @@
+/*
+FILE        : KeceJurnalOutJs.js
+REVISI      : REV Cloudflare 1.0
+TANGGAL REV : 19-12-2026
+JAM REV     : 23:59 WIB
+DESKRIPSI   : Konversi frontend KeceJurnalOut ke Cloudflare Workers: requestKeceJurnalOut memakai kecePanggil (api.js) ke /api/<aksi>; saldo via getKeceSaldoAktif, gate pencatat, konfirmasi duplikasi, dan payload REV-1.2 GAS (PASS) dipertahankan; id_kel dari input atau ?id=; navigasi Dashboard ke halaman statis.
+STATUS      : Konversi transport frontend; menunggu penambahan aksi Router, deploy Apps Script, dan pengujian.
+*/
+async function requestKeceJurnalOut(payload) { const { action, ...data } = payload; return kecePanggil(action, data); }
+const KeceJurnalOutJs = {
+  state: { idKel: '', entryOleh: '', anggota: [], initialized: false, saving: false },
+  el: {},
+  // ============================================================
+  // 1. INISIALISASI
+  // ============================================================
+  init() {
+    this.cacheDom();
+    this.loadStateFromGlobal();
+    this.loadSaldoTersedia();
+    this.renderInitialData();
+    this.loadMasterDropdowns();
+    this.fetchAnggota();
+    this.loadAnggotaUntukSiapa();
+    this.bindEvents();
+  },
+  cacheDom() {
+    const ids = [
+      'id_kel', 'entryContextCard', 'selectEntryOleh', 'formPengeluaran', 'saldoValue', 'inputTanggalPengeluaran',
+      'selectNamaPengeluaran', 'inputQtyOut', 'selectSatuan', 'satuanCustomContainer', 'inputSatuanCustom',
+      'prevQtyOut', 'prevSatuan', 'pengeluaranCustomContainer', 'inputPengeluaranCustom', 'selectPokPrioritas',
+      'selectUntukSiapa', 'inputBiayaPengeluaran', 'inputKetPengeluaran', 'prevTanggalPengeluaran', 'prevUntukSiapa',
+      'prevNamaPengeluaran', 'prevPokPrioritas', 'prevBiayaPengeluaran', 'prevPencatatPengeluaran', 'btnSimpanPengeluaran',
+      'outcomeMessage', 'confirmDuplikasiOverlay', 'confirmDuplikasiMessage', 'btnKonfirmasiDuplikasiOk', 'btnKonfirmasiDuplikasiCancel'
+    ];
+    this.el = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
+  },
+  showSection(element) {
+    if (!element) return; element.hidden = false; element.style.display = '';
+  },
+  hideSection(element) {
+    if (!element) return; element.hidden = true; element.style.display = 'none';
+  },
+  showEntryContext() {
+    this.hideSection(this.el.formPengeluaran);
+    this.showSection(this.el.entryContextCard);
+  },
+  openEntryForm() {
+    this.hideSection(this.el.entryContextCard);
+    this.showSection(this.el.formPengeluaran);
+    this.updatePreviewPengeluaran();
+  },
+  loadStateFromGlobal() {
+    const idKelElement = this.el.id_kel;
+    const dariInput = idKelElement ? String(idKelElement.value || '').trim() : '';
+    const idKel = dariInput || String(new URLSearchParams(window.location.search).get('id') || '').trim();
+    if (!idKel) {
+      console.error('[KeceJurnalOut] id_kel tidak tersedia.');
+      this.handleError(new Error('[KeceJurnalOut] id_kel tidak tersedia.')); return;
+    }
+    this.state.idKel = idKel;
+    console.log('[KeceJurnalOut] id_kel:', this.state.idKel);
+  },
+  async loadSaldoTersedia(onComplete) {
+    const saldoElement = this.el.saldoValue;
+    if (!this.state.idKel) {
+      if (saldoElement) saldoElement.textContent = 'Saldo tidak tersedia';
+      if (typeof onComplete === 'function') onComplete(false); return;
+    }
+    if (!saldoElement) {
+      this.handleError(new Error('[KeceJurnalOut] Elemen saldoValue tidak ditemukan.'));
+      if (typeof onComplete === 'function') onComplete(false); return;
+    }
+    saldoElement.textContent = 'Memuat saldo...';
+    let response;
+    try {
+      response = await requestKeceJurnalOut({action:'getKeceSaldoAktif',idKel:this.state.idKel});
+    } catch (err) {
+      saldoElement.textContent = 'Saldo tidak tersedia';
+      this.handleError(err);
+      if (typeof onComplete === 'function') onComplete(false); return;
+    }
+    if (!response || response.success !== true) {
+      saldoElement.textContent = 'Saldo tidak tersedia';
+      this.handleError(new Error(response?.message || 'Gagal membaca saldo keluarga.'));
+      if (typeof onComplete === 'function') onComplete(false); return;
+    }
+    if (response.ready !== true || response.saldo_akhir === null || response.saldo_akhir === undefined) {
+      saldoElement.textContent = this.formatRupiah(0);
+      if (typeof onComplete === 'function') onComplete(true); return;
+    }
+    const saldoAkhir = Number(response.saldo_akhir);
+    if (!Number.isFinite(saldoAkhir)) {
+      saldoElement.textContent = 'Saldo tidak tersedia';
+      this.handleError(new Error('[KeceJurnalOut] Nilai saldo_akhir tidak valid.'));
+      if (typeof onComplete === 'function') onComplete(false); return;
+    }
+    saldoElement.textContent = this.formatRupiah(saldoAkhir);
+    if (typeof onComplete === 'function') onComplete(true);
+  },
+  renderInitialData() {
+    const input = this.el.inputTanggalPengeluaran;
+    if (!input || input.value) return;
+    const now = new Date();
+    input.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  },
+  // ============================================================
+  // 2. LOAD MASTER DROPDOWN PENGELUARAN
+  // ============================================================
+  loadMasterDropdowns() {
+    this.loadDropdown(this.el.selectNamaPengeluaran, 'POS_ANGGARAN', '-- Pilih Nama Pengeluaran --');
+    this.loadDropdown(this.el.selectSatuan, 'SATUAN', '-- Pilih Satuan --');
+    this.loadDropdown(this.el.selectPokPrioritas, 'POK_PRIORITAS', '-- Pilih Kelompoknya --');
+  },
+  async loadDropdown(select, kategori, placeholder) {
+    if (!select) { this.handleError(new Error(`[KeceJurnalOut] Selector dropdown ${kategori} tidak ditemukan.`)); return; }
+    select.innerHTML = '<option value="">Memuat data...</option>'; select.disabled = true;
+    try {
+      const options = await requestKeceJurnalOut({action:'getDropdown',kategori:kategori});
+      this.populateDropdown(select, options, placeholder);
+    } catch (err) {
+      select.innerHTML = '<option value="">-- Gagal memuat data --</option>';
+      select.disabled = false; this.handleError(err);
+    }
+  },
+  populateDropdown(select, options, placeholder) {
+    if (!select) return;
+    let html = `<option value="">${this.escapeHtml(placeholder)}</option>`;
+    if (Array.isArray(options)) {
+      options.forEach((opt) => {
+        const kode = String(opt && typeof opt === 'object' ? opt.kode || '' : opt || '').trim();
+        const label = String(opt && typeof opt === 'object' ? opt.label || opt.kode || '' : opt || '').trim();
+        if (!kode) return;
+        html += `<option value="${this.escapeHtml(kode)}">${this.escapeHtml(label)}</option>`;
+      });
+    }
+    select.innerHTML = html;
+    select.disabled = false;
+  },
+  async fetchAnggota() {
+    const select = this.el.selectEntryOleh;
+    if (!select || !this.state.idKel) return;
+    select.innerHTML = '<option value="">Memuat anggota...</option>';
+    select.disabled = true;
+    try {
+      const anggota = await requestKeceJurnalOut({action:'getAnggotaByIdKel',idKel:this.state.idKel});
+      this.state.anggota = Array.isArray(anggota) ? anggota : [];
+      this.populateAnggotaDropdown();
+    } catch (err) {
+      select.innerHTML = '<option value="">-- Gagal memuat anggota --</option>';
+      select.disabled = false;
+      this.handleError(err);
+    }
+  },
+  async loadAnggotaUntukSiapa() {
+    const select = this.el.selectUntukSiapa;
+    if (!select || !this.state.idKel) return;
+    select.innerHTML = '<option value="">Memuat anggota...</option>';
+    select.disabled = true;
+    try {
+      const anggota = await requestKeceJurnalOut({action:'getAnggotaByIdKel',idKel:this.state.idKel});
+      this.populateAnggotaUntukSiapa(anggota);
+    } catch (err) {
+      select.innerHTML = '<option value="">-- Gagal memuat anggota --</option>';
+      select.disabled = false; this.handleError(err);
+    }
+  },
+  populateAnggotaUntukSiapa(anggota) {
+    const select = this.el.selectUntukSiapa; if (!select) return;
+    let html = '<option value="">-- Pilih Untuk Keperluan Siapa --</option>';
+    (Array.isArray(anggota) ? anggota : []).forEach((item) => {
+      const nama = String(item && typeof item === 'object' ? item.nama || '' : item || '').trim();
+      if (!nama) return;
+      html += `<option value="${this.escapeHtml(nama)}">${this.escapeHtml(nama)}</option>`;
+    });
+    select.innerHTML = html;
+    select.disabled = false;
+  },
+  populateAnggotaDropdown() {
+    const select = this.el.selectEntryOleh;
+    if (!select) return;
+    let html = '<option value="">-- Pilih Anggota Pencatat --</option>';
+    this.state.anggota.forEach((item) => {
+      const nama = String(item && typeof item === 'object' ? item.nama || '' : item || '').trim();
+      if (nama) { html += `<option value="${this.escapeHtml(nama)}">${this.escapeHtml(nama)}</option>`; }
+    });
+    select.innerHTML = html;
+    select.disabled = false;
+  },
+  // ============================================================
+  // 3. HELPER
+  // ============================================================
+  isLainnyaValue(value) {
+    const val = String(value || '').trim().toLowerCase();
+    return val === 'lainnya' || val === 'lainnya_';
+  },
+  getCleanAmount(element) {
+    if (!element) return 0;
+    return Number(String(element.value || '').replace(/[^\d]/g, '')) || 0;
+  },
+  formatRupiah(value) {
+    return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(value) || 0);
+  },
+  escapeHtml(value) {
+    return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+  },
+  // ============================================================
+  // 4. EVENT FORM PENGELUARAN
+  // ============================================================
+  bindEvents() {
+    if (this.el.selectEntryOleh) {
+      this.el.selectEntryOleh.addEventListener('change', () => {
+        this.state.entryOleh = this.el.selectEntryOleh.value.trim();
+        if (this.state.entryOleh) { this.openEntryForm(); } else { this.showEntryContext(); }
+        this.updatePreviewPengeluaran();
+      });
+    }
+    if (this.el.selectNamaPengeluaran) {
+      this.el.selectNamaPengeluaran.addEventListener('change', () => {
+        const isLainnya = this.isLainnyaValue(this.el.selectNamaPengeluaran.value);
+        if (isLainnya) { this.showSection(this.el.pengeluaranCustomContainer); } else { this.hideSection(this.el.pengeluaranCustomContainer); }
+        if (this.el.inputPengeluaranCustom) {
+          this.el.inputPengeluaranCustom.required = isLainnya;
+          if (!isLainnya) { this.el.inputPengeluaranCustom.value = ''; } else { this.el.inputPengeluaranCustom.focus(); }
+        } this.updatePreviewPengeluaran();
+      });
+    }
+    if (this.el.selectSatuan) {
+      this.el.selectSatuan.addEventListener('change', () => {
+        const isLainnya = this.isLainnyaValue(this.el.selectSatuan.value);
+        if (isLainnya) { this.showSection(this.el.satuanCustomContainer); } else { this.hideSection(this.el.satuanCustomContainer); }
+        if (this.el.inputSatuanCustom) {
+          this.el.inputSatuanCustom.required = isLainnya;
+          if (!isLainnya) { this.el.inputSatuanCustom.value = ''; } else { this.el.inputSatuanCustom.focus(); }
+        } this.updatePreviewPengeluaran();
+      });
+    }
+    this.bindAmountMasking(this.el.inputBiayaPengeluaran);
+    [
+      this.el.inputTanggalPengeluaran, this.el.selectNamaPengeluaran, this.el.inputQtyOut, this.el.selectSatuan,
+      this.el.inputSatuanCustom, this.el.selectPokPrioritas, this.el.selectUntukSiapa, this.el.inputKetPengeluaran
+    ].forEach(element => {
+      if (!element) return;
+      element.addEventListener('input', () => this.updatePreviewPengeluaran());
+      element.addEventListener('change', () => this.updatePreviewPengeluaran());
+    });
+    if (this.el.btnSimpanPengeluaran) {
+      this.el.btnSimpanPengeluaran.addEventListener('click', () => {
+        if (this.el.btnSimpanPengeluaran.textContent.trim() === 'Tambah') { this.prepareNextPengeluaran(); return; }
+        this.handleSubmitPengeluaran();
+      });
+    }
+  },
+  bindAmountMasking(element) {
+    if (!element) return;
+    element.addEventListener('input', (event) => {
+      const raw = event.target.value.replace(/[^\d]/g, '');
+      event.target.value = raw ? Number(raw).toLocaleString('id-ID') : '';
+      this.updatePreviewPengeluaran();
+    });
+  },
+  // ============================================================
+  // 5. PREVIEW PENGELUARAN
+  // ============================================================
+  updatePreviewPengeluaran() {
+    const selectedText = element => element && element.value ? element.options[element.selectedIndex]?.textContent || element.value : '-';
+    const preview = {
+      prevTanggalPengeluaran: this.el.inputTanggalPengeluaran?.value || '-',
+      prevUntukSiapa: selectedText(this.el.selectUntukSiapa),
+      prevNamaPengeluaran: this.getSumberLabel(this.el.selectNamaPengeluaran, this.el.inputPengeluaranCustom),
+      prevQtyOut: this.el.inputQtyOut?.value || '-',
+      prevSatuan: this.getSatuanLabel(),
+      prevPokPrioritas: selectedText(this.el.selectPokPrioritas),
+      prevBiayaPengeluaran: this.formatRupiah(this.getCleanAmount(this.el.inputBiayaPengeluaran)),
+      prevPencatatPengeluaran: this.el.selectEntryOleh?.value || '-'
+    };
+    Object.entries(preview).forEach(([id, value]) => {
+      const element = this.el[id] || document.getElementById(id);
+      if (element) element.textContent = value;
+    });
+  },
+  getSumberLabel(select, customInput) {
+    if (!select || !select.value) return '-';
+    const label = select.options[select.selectedIndex]?.textContent || select.value;
+    if (this.isLainnyaValue(select.value) && customInput?.value.trim()) { return `Lainnya (${customInput.value.trim()})`; }
+    return label;
+  },
+  getSatuanLabel() {
+    const select = this.el.selectSatuan;
+    if (!select || !select.value) return '-';
+    if (this.isLainnyaValue(select.value)) { return this.el.inputSatuanCustom?.value.trim() || 'Lainnya'; }
+    return select.options[select.selectedIndex]?.textContent || select.value;
+  },
+  // ============================================================
+  // 6. VALIDASI DAN SIMPAN PENGELUARAN
+  // Kontrak payload backend kece_jurnal_out.
+  // ============================================================
+  handleSubmitPengeluaran() {
+    const idKel = this.state.idKel;
+    const tglJurnalOut = this.el.inputTanggalPengeluaran?.value.trim() || '';
+    const entryOleh = this.el.selectEntryOleh?.value.trim() || '';
+    const pilihanPengeluaran = this.el.selectNamaPengeluaran?.value.trim() || '';
+    const qtyOut = Number(this.el.inputQtyOut?.value || 0);
+    const satuanPilihan = this.el.selectSatuan?.value.trim() || '';
+    const satuanCustom = this.el.inputSatuanCustom?.value.trim() || '';
+    const namaPengeluaranCustom = this.el.inputPengeluaranCustom?.value.trim() || '';
+    const namaPengeluaran = this.isLainnyaValue(pilihanPengeluaran) ? namaPengeluaranCustom : pilihanPengeluaran;
+    const namaKelompok = this.el.selectPokPrioritas?.value.trim() || '';
+    const untukSiapa = this.el.selectUntukSiapa?.value.trim() || '';
+    const biayaPengeluaran = this.getCleanAmount(this.el.inputBiayaPengeluaran);
+    const ket = this.el.inputKetPengeluaran?.value.trim() || '';
+    if (!idKel) return alert('Context keluarga tidak tersedia.');
+    if (!tglJurnalOut) return alert('Tanggal pengeluaran wajib diisi.');
+    if (!entryOleh) return alert('Pilih anggota keluarga pencatat.');
+    if (!pilihanPengeluaran) return alert('Pilih nama pengeluaran.');
+    if (this.isLainnyaValue(pilihanPengeluaran) && !namaPengeluaranCustom) { alert('Nama pengeluaran lainnya wajib diisi.'); this.el.inputPengeluaranCustom?.focus(); return; }
+    if (!namaKelompok) return alert('Pilih nama kelompok.');
+    if (!untukSiapa) return alert('Pilih untuk siapa.');
+    if (!Number.isFinite(qtyOut) || qtyOut <= 0) return alert('Qty wajib diisi dan harus lebih besar dari nol.');
+    if (!satuanPilihan) return alert('Pilih satuan pengeluaran.');
+    if (this.isLainnyaValue(satuanPilihan) && !satuanCustom) { alert('Nama satuan lainnya wajib diisi.'); this.el.inputSatuanCustom?.focus(); return; }
+    if (biayaPengeluaran <= 0) { return alert('Biaya pengeluaran harus lebih besar dari nol.'); }
+    const payload = {
+      id_kel: idKel,
+      tgl_jurnal_out: tglJurnalOut,
+      entry_oleh: entryOleh,
+      untuk_siapa: untukSiapa,
+      nama_kelompok: namaKelompok,
+      nama_pengeluaran: namaPengeluaran,
+      qty_out: qtyOut,
+      satuan: this.isLainnyaValue(satuanPilihan) ? satuanCustom : (this.el.selectSatuan.options[this.el.selectSatuan.selectedIndex]?.textContent || satuanPilihan),
+      satuan_pilihan: satuanPilihan,
+      satuan_custom: satuanCustom,
+      nama_pengeluaran_pilihan: pilihanPengeluaran,
+      nama_pengeluaran_custom: namaPengeluaranCustom,
+      biaya_pengeluaran: biayaPengeluaran,
+      ket: ket,
+      konfirmasi_duplikasi: 'FALSE'
+    };
+    this.simpanPengeluaran(payload);
+  },
+  async simpanPengeluaran(payload) {
+    const button = this.el.btnSimpanPengeluaran;
+    const defaultText = 'Simpan';
+    if (button) { button.disabled = true; button.textContent = '...Sedang proses menyimpan...'; }
+    let response;
+    try {
+      response = await requestKeceJurnalOut({action:'simpanJurnalPengeluaran',payload:payload});
+    } catch (err) {
+      if (button) { button.disabled = false; button.textContent = defaultText; }
+      this.handleError(err); return;
+    }
+    if (!response) {
+      if (button) { button.disabled = false; button.textContent = defaultText; }
+      alert('Data pengeluaran gagal disimpan.'); return;
+    }
+    if (response.needs_confirmation === true) {
+      if (button) { button.disabled = false; button.textContent = defaultText; }
+      this.showKonfirmasiDuplikasi(response.message || '[JS] Pastikan data ini belum pernah di input, jika ragu klik CANCEL.', payload);
+      return;
+    }
+    if (response.success !== true) {
+      if (button) { button.disabled = false; button.textContent = defaultText; }
+      alert(response.message || 'Data pengeluaran gagal disimpan.'); return;
+    }
+    if (button) { button.disabled = false; button.textContent = 'Tambah'; }
+    alert(response.message || 'Pengeluaran berhasil disimpan.');
+    this.loadSaldoTersedia(() => { this.updatePreviewPengeluaran(); });
+  },
+  showKonfirmasiDuplikasi(message, payload) {
+    const overlay = this.el.confirmDuplikasiOverlay;
+    const messageElement = this.el.confirmDuplikasiMessage;
+    const okButton = this.el.btnKonfirmasiDuplikasiOk;
+    const cancelButton = this.el.btnKonfirmasiDuplikasiCancel;
+    if (!overlay || !messageElement || !okButton || !cancelButton) { alert(message); return; }
+    messageElement.textContent = message;
+    overlay.style.display = 'flex';
+    okButton.onclick = () => {
+      overlay.style.display = 'none';
+      const payloadKonfirmasi = Object.assign({}, payload);
+      payloadKonfirmasi.konfirmasi_duplikasi = 'TRUE';
+      this.simpanPengeluaran(payloadKonfirmasi);
+    };
+    cancelButton.onclick = () => { overlay.style.display = 'none'; };
+  },
+  resetFormPengeluaran() {
+    this.renderInitialData();
+    if (this.el.selectNamaPengeluaran) { this.el.selectNamaPengeluaran.value = ''; }
+    if (this.el.inputQtyOut) this.el.inputQtyOut.value = '';
+    if (this.el.selectSatuan) this.el.selectSatuan.value = '';
+    if (this.el.inputSatuanCustom) { this.el.inputSatuanCustom.value = ''; this.el.inputSatuanCustom.required = false; }
+    this.hideSection(this.el.satuanCustomContainer);
+    if (this.el.selectPokPrioritas) { this.el.selectPokPrioritas.value = ''; }
+    if (this.el.selectUntukSiapa) { this.el.selectUntukSiapa.value = ''; }
+    if (this.el.inputBiayaPengeluaran) { this.el.inputBiayaPengeluaran.value = ''; }
+    if (this.el.inputKetPengeluaran) { this.el.inputKetPengeluaran.value = ''; }
+    if (this.el.inputPengeluaranCustom) { this.el.inputPengeluaranCustom.value = ''; this.el.inputPengeluaranCustom.required = false; }
+    this.hideSection(this.el.pengeluaranCustomContainer);
+    this.updatePreviewPengeluaran();
+  },
+  prepareNextPengeluaran() {
+    const button = this.el.btnSimpanPengeluaran;
+    if (button) { button.disabled = false; button.textContent = 'Simpan'; }
+    this.resetFormPengeluaran();
+    this.openEntryForm();
+  },
+  // ============================================================
+  // 7. KEMBALI KE GATE PENCATAT
+  // ============================================================
+  returnToGate() {
+    this.hideSection(this.el.formPengeluaran);
+    if (this.state.entryOleh) { this.showSection(this.el.entryContextCard); } else { this.hideSection(this.el.entryContextCard); }
+  },
+  // ============================================================
+  // 8. ERROR HANDLER
+  // ============================================================
+  handleError(err) {
+    console.error('[KeceJurnalOut Error]:', err);
+    const message = err && err.message ? err.message : String(err);
+    if (this.el.outcomeMessage) { this.el.outcomeMessage.textContent = message; } else { alert('Terjadi kesalahan: ' + message); }
+  }
+};
+(function initKeceJurnalOut() {
+  const start = () => KeceJurnalOutJs.init();
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', start, { once: true }); } else { start(); }
+})();
+function returnToDashboard() {
+  const idKel = KeceJurnalOutJs.state.idKel;
+  if (!idKel) { alert("ID Keluarga tidak ditemukan."); return; }
+  window.location.href = "/pages/KeceDashboardUser.html?id=" + encodeURIComponent(idKel);
+}
