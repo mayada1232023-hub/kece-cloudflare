@@ -1,0 +1,90 @@
+<!--
+FILE         : KeceTarget.html
+REVISI       : REV Cloudflare 1.0
+TANGGAL REV  : 19-12-2026
+JAM REV      : 23:10 WIB
+STATUS       : Konversi HTML; menunggu pengujian
+DESKRIPSI    : Konversi HTML ke Cloudflare; include diganti link CSS dan api.js sebelum KeceTargetJs.js; id_kel dibaca JS dari ?id=; struktur form REV-1.7 (PASS) dipertahankan; disimpan sebagai public/pages/KeceTarget.html.
+-->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KECE STEP 10 - Impian Keluarga</title>
+<link rel="stylesheet" href="/assets/css/KeceTargetCss.css">
+</head>
+<body>
+<div class="target-container">
+  <div class="target-header">
+    <h2>Impian Keluarga</h2>
+    <p>Rencanakan Impian Keluarga.</p>
+  </div>
+  <form id="formKeceTarget" class="target-form" onsubmit="return handleTargetSubmit(event);">
+    <input type="hidden" id="id_kel" name="id_kel" value="">
+    <div class="form-group full-width">
+      <label for="id_anggota">Atas Nama</label>
+      <select id="id_anggota" class="form-control" required>
+        <option value="">-- Memuat Anggota... --</option>
+      </select>
+    </div>
+    <div class="form-group full-width">
+      <label for="nama_target">Nama Impian</label>
+      <select id="nama_target" class="form-control" required onchange="onNamaTargetChange()">
+        <option value="">-- Memuat Impian... --</option>
+      </select>
+    </div>
+    <div id="container_target_lain" class="form-group full-width" style="display: none;">
+      <label for="nama_target_custom" style="color: #0d6efd; font-weight: bold;">Nama Impian Baru</label>
+      <input type="text" id="nama_target_custom" class="form-control" placeholder="Masukkan nama target baru (misal: Beli Buku)">
+    </div>
+    <div class="form-group">
+      <label for="nilai_target">Nilai Impian (Rp)</label>
+      <input type="text" id="nilai_target" class="form-control" placeholder="Contoh: 12.000.000" required oninput="formatCurrencyInput(this); calculateTargetPreview();">
+    </div>
+    <div class="form-group">
+      <label for="tgl_mulai">Tanggal Mulai</label>
+      <input type="date" id="tgl_mulai" class="form-control" required onchange="calculateTargetPreview()">
+    </div>
+    <div class="form-group full-width">
+      <label for="jangka_waktu">Jangka Waktu & Satuan</label>
+      <div class="input-group">
+        <input type="number" id="jangka_waktu" class="form-control" placeholder="Durasi (misal: 12)" min="1" required oninput="calculateTargetPreview()">
+        <select id="satuan_waktu" class="form-control" required onchange="calculateTargetPreview()">
+          <option value="BULAN">BULAN</option>
+          <option value="HARI">HARI</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="sudah_terkumpul">Nilai yang sudah terkumpul (Rp)</label>
+        <input type="text" id="sudah_terkumpul" class="form-control" placeholder="Contoh: 12.000.000" required oninput="formatCurrencyInput(this); calculateTargetPreview();">
+      </div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-item">
+        <span class="label">Total Durasi</span>
+        <span id="preview_total_hari" class="value">0 Hari</span>
+      </div>
+      <div class="summary-item">
+        <span class="label">Tanggal Tercapai</span>
+        <span id="preview_tgl_tercapai" class="value">-</span>
+      </div>
+      <div class="summary-item">
+        <span class="label">Harus Disisihkan per Hari</span>
+        <span id="preview_nilai_per_hari" class="value">Rp 0</span>
+      </div>
+      <div class="summary-item full-width-summary">
+        <span class="label">Status Impian</span>
+        <span id="preview_status_target" class="value badge-status">Menunggu data faktual</span>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="button" id="btnDashboardTarget" class="btn btn-dashboard" onclick="returnToDashboard()">Dashboard</button>
+      <button type="submit" id="btnSubmitTarget" class="btn btn-primary">Simpan</button>
+    </div>
+  </form>
+</div>
+<script src="/assets/js/api.js"></script>
+<script src="/assets/js/KeceTargetJs.js"></script>
+</body>
+</html>
