@@ -1,0 +1,115 @@
+<!--
+FILE        : KeceDaftar.html
+REVISI      : REV Cloudflare 1.2
+TANGGAL REV : 19-12-2026
+JAM REV     : 20:15 WIB
+DESKRIPSI   : Konversi HTML ke Cloudflare; tambah api.js sebelum KeceDaftarJs.js; struktur Form Daftar PASS dipertahankan; disimpan sebagai public/pages/KeceDaftar.html.
+-->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registrasi Akun Keluarga - KECE</title>
+  <link rel="stylesheet" href="/assets/css/KeceDaftarCss.css">
+</head>
+<body>
+  <div class="card">
+    <h2>Keluarga Cerdas - KECE</h2>
+    <div class="sub-title">Registrasi Akun Keluarga</div>
+    <div id="alertMsg" class="alert"></div>
+    <form id="daftarForm" onsubmit="handleFormSubmit(event)">
+      <div class="form-group">
+        <label>Nama Keluarga </label>
+        <input type="text" id="nama_kel" placeholder="Contoh: Keluarga Ahmad Ibrahim" required>
+      </div>
+      <div class="row">
+        <div class="col form-group">
+          <label>No. WhatsApp *</label>
+          <div class="phone-input-group">
+            <span class="phone-prefix">+62</span>
+            <input type="tel" id="nohp_input" placeholder="812 9876 5432" required oninput="sanitizePhoneInput(this)">
+          </div>
+        </div>
+      </div>
+      <!-- Status Keluarga -->
+      <div class="form-group">
+        <label for="status_kel">Status Keluarga</label>
+        <select id="status_kel" name="status_kel" required>
+          <option value="">-- Memuat Data --</option>
+        </select>
+      </div>
+      <!-- Tujuan Aplikasi -->
+      <div class="form-group">
+        <label for="aplikasi_for">Apa Tujuan Menggunakan Aplikasi ini?</label>
+        <select id="aplikasi_for" name="aplikasi_for" required>
+          <option value="">-- Memuat Data --</option>
+        </select>
+      </div>
+      <!-- INPUT TUJUAN APLIKASI LAINNYA -->
+      <div id="aplikasiForCustomContainer" class="form-group" style="display:none;">
+        <label for="aplikasiForCustom">Isi Tujuan Penggunaan Aplikasi versimu</label>
+        <input type="text" id="aplikasiForCustom" name="aplikasiForCustom" placeholder="Masukkan tujuan penggunaan aplikasi" autocomplete="off">
+      </div>
+      <!-- Status Aplikasi -->
+      <div class="form-group">
+        <label for="status_apl">Status Aplikasi</label>
+        <input type="text" id="status_apl" name="status_apl" value="TRIAL" readonly>
+      </div>
+      <!-- Hirarki Wilayah -->
+      <div class="form-group">
+        <label for="provinsi">Provinsi</label>
+        <select id="provinsi" name="provinsi" onchange="onProvChange()" required>
+          <option value="">-- ...Memuat Provinsi... --</option>
+        </select>
+      </div>
+      <!-- Kabupaten/Kota -->
+      <div class="form-group mb-3">
+        <label for="kabupaten_kota" class="form-label">Kabupaten / Kota</label>
+        <select class="form-select" id="kabupaten_kota" name="kabupaten_kota" onchange="onKabChange()" required>
+          <option value="">-- Pilih Provinsi --</option>
+        </select>
+        <div id="kabupaten_kota_custom_container" style="display: none;">
+          <label for="kabupaten_kota_custom" class="form-label">Ketik Nama Kabupaten/Kota Baru</label>
+          <input type="text" class="form-control mt-2" id="kabupaten_kota_custom" name="kabupaten_kota_custom" placeholder="Ketik Nama Kabupaten/Kota..." autocomplete="address-level2">
+        </div>
+      </div>
+      <!-- Kecamatan -->
+      <div class="form-group mb-3">
+        <label for="kecamatan" class="form-label">Kecamatan</label>
+        <select class="form-select" id="kecamatan" name="kecamatan" onchange="onKecChange()" required>
+          <option value="">-- ...Pilih Kabupaten/Kota... --</option>
+        </select>
+        <div id="kecamatan_custom_container" style="display: none;">
+          <label for="kecamatan_custom" class="form-label">Ketik Nama Kecamatan Baru</label>
+          <input type="text" class="form-control mt-2" id="kecamatan_custom" name="kecamatan_custom" placeholder="Ketik Nama Kecamatan..." autocomplete="off">
+        </div>
+      </div>
+      <!-- Kelurahan / Desa -->
+      <div class="form-group mb-3">
+        <label for="kelurahan_desa" class="form-label">Kelurahan / Desa</label>
+        <select class="form-select" id="kelurahan_desa" name="kelurahan_desa" onchange="onKelChange()" required>
+          <option value="">-- Pilih Kecamatan --</option>
+        </select>
+        <div id="kelurahan_desa_custom_container" style="display: none;">
+          <label for="kelurahan_desa_custom" class="form-label">Entry Kelurahan/Desa Baru</label>
+          <input type="text" class="form-control mt-2" id="kelurahan_desa_custom" name="kelurahan_desa_custom" placeholder="Ketik Nama Kelurahan/Desa..." autocomplete="off">
+        </div>
+      </div>
+      <!-- Password & Konfirmasi Password -->
+      <div class="form-group">
+        <label for="password_kel">Password (minimal 8 karakter, kombinasi huruf dan angka)</label>
+        <input type="password" id="password_kel" name="password_kel" minlength="8" pattern="(?=.*[A-Za-z])(?=.*[0-9]).{8,}" title="Password minimal 8 karakter dan harus mengandung huruf serta angka." required>
+      </div>
+      <div class="form-group">
+        <label for="password_konfirmasi">Konfirmasi Password</label>
+        <input type="password" id="password_konfirmasi" name="password_konfirmasi" required>
+      </div>
+      <button type="button" id="returnToLogin">Login</button>
+      <button type="submit" id="btnSubmit">Daftar</button>
+    </form>
+  </div>
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/KeceDaftarJs.js"></script>
+</body>
+</html>
