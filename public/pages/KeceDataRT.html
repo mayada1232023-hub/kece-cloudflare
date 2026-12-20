@@ -1,0 +1,123 @@
+<!--
+FILE        : KeceDataRT.html
+REVISI      : REV Cloudflare 1.0
+TANGGAL REV : 20-12-2026
+JAM REV     : 08:30 WIB
+DESKRIPSI   : Konversi HTML ke Cloudflare; include diganti link CSS dan api.js sebelum KeceDataRTJs.js; id_kel diisi JS dari ?id=; struktur REV-1.2 dipertahankan; disimpan sebagai public/pages/KeceDataRT.html.
+-->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KECE STEP 4 - Data Rumah Tangga</title>
+    <link rel="stylesheet" href="/assets/css/KeceDataRTCss.css">
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>KECE — Data Rumah Tangga</h1>
+        <p>Isi dengan benar data Rumah Tangga</p>
+    </div>
+    <form id="form_kece_data_rt" onsubmit="return false;">
+        <!-- HIDDEN CONTEXT FIELDS -->
+        <input type="hidden" id="id_rt" name="id_rt" value="">
+        <input type="hidden" id="id_kel" name="id_kel" value="">
+        <!-- SECTION B: HASIL RUMAH TANGGA -->
+        <div class="section">
+            <div class="section-title">B. Pemasukan Rumah Tangga</div>
+            <div class="form-group">
+                <label for="sumber_hasil_01">Pemasukan Utama</label>
+                <select id="sumber_hasil_01" name="sumber_hasil_01" required>
+                    <option value="">-- Pilih Pemasukan Utama --</option>
+                </select>
+            </div>
+            <div id="container_sumber_hasil_01_lain" class="form-group" style="display: none;">
+                <label for="sumber_hasil_01_custom" style="color: #0d6efd; font-weight: bold;">Nama Pemasukan Utama Baru *</label>
+                <input type="text" id="sumber_hasil_01_custom" class="form-control" placeholder="Masukkan nama pemasukan utama baru">
+            </div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label for="periode_hasil_01">Terima Pemasukan Utama</label>
+                    <select id="periode_hasil_01" name="periode_hasil_01" required>
+                        <option value="">-- Pilih Periode --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="perkiraan_hasil_01">Jumlah Pendapatan Utama</label>
+                    <input type="number" id="perkiraan_hasil_01" name="perkiraan_hasil_01" placeholder="Contoh: 5000000" min="0">
+                </div>
+            </div>
+            <hr style="margin: 16px 0; border: 0; border-top: 1px dashed var(--border-color, #ccc);">
+            <div class="form-group">
+                <label for="sumber_hasil_02">Sumber Hasil Tambahan</label>
+                <select id="sumber_hasil_02" name="sumber_hasil_02" required>
+                    <option value="">-- Pilih Sumber Hasil Tambahan (Opsional) --</option>
+                </select>
+            </div>
+            <div id="container_sumber_hasil_02_lain" class="form-group" style="display: none;">
+                <label for="sumber_hasil_02_custom" style="color: #0d6efd; font-weight: bold;">Nama Sumber Hasil Baru *</label>
+                <input type="text" id="sumber_hasil_02_custom" class="form-control" placeholder="Masukkan sumber hasil tambahan baru">
+            </div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label for="periode_hasil_02">Terima Hasil Tambahan</label>
+                    <select id="periode_hasil_02" name="periode_hasil_02">
+                        <option value="">-- Pilih Periode --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="perkiraan_hasil_02">Perkiraan Hasil Tambahan</label>
+                    <input type="number" id="perkiraan_hasil_02" name="perkiraan_hasil_02" placeholder="Contoh: 1500000" min="0" required>
+                </div>
+            </div>
+        </div>
+        <!-- SECTION D: PENGATURAN NOTIFIKASI -->
+        <div class="section">
+            <div class="section-title">D. Pengaturan Pengingat</div>
+            <div class="form-group">
+                <label for="notif_aktif">Status Wa Pengingat</label>
+                <select id="notif_aktif" name="notif_aktif">
+                    <option value="AKTIF" selected>AKTIF</option>
+                    <option value="NONAKTIF">NONAKTIF</option>
+                </select>
+            </div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label for="jam_notif_suami_1">Wa Pertama ingetin Suami Jam:</label>
+                    <input type="time" id="jam_notif_suami_1" name="jam_notif_suami_1" required>
+                </div>
+                <div class="form-group">
+                    <label for="jam_notif_suami_2">Wa Kedua ingetin Suami Jam:</label>
+                    <input type="time" id="jam_notif_suami_2" name="jam_notif_suami_2" required>
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label for="jam_notif_istri_1">Wa Pertama ingetin Istri jam:</label>
+                    <input type="time" id="jam_notif_istri_1" name="jam_notif_istri_1" required>
+                </div>
+                <div class="form-group">
+                    <label for="jam_notif_istri_2">Wa Kedua Ingetin Istri Jam:</label>
+                    <input type="time" id="jam_notif_istri_2" name="jam_notif_istri_2" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="jam_notif_bersama">Diingetin bareng Jam:</label>
+                <input type="time" id="jam_notif_bersama" name="jam_notif_bersama" required>
+            </div>
+        </div>
+        <!-- ACTION BUTTONS -->
+        <div style="margin-top: 20px; display: flex; gap: 10px;">
+            <button type="button" class="btn-submit" onclick="saveKeceDataRT()">Simpan</button>
+            <button type="button" class="btn-back" onclick="returnToDashboard()">Dashboard</button>
+        </div>
+        <div id="saveSuccessContainer" style="display:none; margin-top:20px;">
+            <button type="button" class="btn-submit" onclick="returnToDashboard()">Proses simpan berhasil</button>
+        </div>
+    </form>
+</div>
+<script src="/assets/js/api.js"></script>
+<script src="/assets/js/KeceDataRTJs.js"></script>
+</body>
+</html>
