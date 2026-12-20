@@ -1,0 +1,77 @@
+<!--
+FILE    : KeceAnggotaList.html
+REV     : REV Cloudflare 1.0
+TGL REV : 20-12-2026
+JAM REV : 09:25 WIB
+STATUS  : Konversi HTML; menunggu pengujian
+DESKRIPSI : Konversi HTML ke Cloudflare; dokumen lengkap; CSS menyatu di head; api.js sebelum KeceAnggotaListJs.js; struktur Rev1.3 (PASS) dipertahankan; disimpan sebagai public/pages/KeceAnggotaList.html.
+-->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KECE - Anggota Keluarga</title>
+<style>
+.anggota-list-container { max-width: 1100px; margin: 0 auto; padding: 26px; background: #f4f7fb; border-radius: 16px; font-family: "Segoe UI", Arial, sans-serif; color: #243447; }
+/* HEADER */
+.anggota-header { text-align: center; margin-bottom: 24px; }
+.anggota-header h3 { margin: 0; font-size: 22px; font-weight: 700; color: #164a7f; }
+.anggota-header p { margin: 7px 0 0; font-size: 13px; color: #6f7d8c; }
+/* LIST */
+.anggota-list { display: flex; flex-direction: column; gap: 16px; }
+.anggota-row { background: #ffffff; border: 1px solid #e3eaf2; border-radius: 14px; padding: 18px 20px; box-shadow: 0 2px 8px rgba(23, 74, 130, 0.06); transition: border-color 0.2s, box-shadow 0.2s; }
+.anggota-row:hover { border-color: #9dc0e8; box-shadow: 0 4px 14px rgba(23, 74, 130, 0.10); }
+/* ID ANGGOTA */
+.anggota-id { display: inline-block; background: #eaf2ff; color: #1d5fa8; font-size: 12px; font-weight: 700; letter-spacing: 0.4px; padding: 5px 12px; border-radius: 999px; margin-bottom: 14px; }
+/* FIELDS */
+.anggota-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px 16px; }
+.anggota-field { display: flex; flex-direction: column; }
+.anggota-field label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #77879a; margin-bottom: 5px; }
+.anggota-field input { width: 100%; box-sizing: border-box; border: 1px solid #dde5ee; border-radius: 9px; background: #f8fafc; color: #243447; font-size: 13.5px; padding: 9px 11px; outline: none; transition: border-color 0.2s, background 0.2s; }
+.anggota-field input:disabled { background: #f3f5f8; color: #4c5b6d; cursor: not-allowed; }
+.anggota-field input:focus { border-color: #1d5fa8; background: #ffffff; box-shadow: 0 0 0 3px rgba(29, 95, 168, 0.10); }
+/* ACTIONS */
+.anggota-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+.anggota-actions button { border: none; border-radius: 9px; padding: 9px 20px; font-size: 12.5px; font-weight: 700; letter-spacing: 0.3px; cursor: pointer; transition: transform 0.15s, opacity 0.15s, box-shadow 0.15s; }
+.anggota-actions button:hover { transform: translateY(-1px); }
+.anggota-actions button:active { transform: translateY(0); }
+.btn-edit-anggota { background: #eaf2ff; color: #1d5fa8; border: 1px solid #cfe0f7; }
+.btn-edit-anggota:hover { background: #dbe9ff; }
+.btn-simpan-anggota { background: linear-gradient(135deg, #198754, #157347); color: #ffffff; box-shadow: 0 3px 10px rgba(25, 135, 84, 0.25); }
+.btn-simpan-anggota:hover { opacity: 0.94; }
+/* EMPTY STATE */
+.anggota-empty { text-align: center; padding: 55px 15px; color: #7d8b9b; background: #ffffff; border: 1px dashed #d7e0ea; border-radius: 14px; }
+/* MOBILE */
+@media (max-width: 640px) {
+  .anggota-list-container { padding: 16px; }
+  .anggota-header h3 { font-size: 19px; }
+  .anggota-row { padding: 15px 13px; }
+  .anggota-fields { grid-template-columns: 1fr; }
+  .anggota-actions { justify-content: stretch; }
+  .anggota-actions button { flex: 1; }
+}
+/* DASHBOARD BUTTON */
+.anggota-dashboard { display: flex; justify-content: center; margin-top: 24px; }
+.anggota-dashboard button { background: #164a7f; color: #ffffff; border: none; border-radius: 9px; padding: 11px 30px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.anggota-dashboard button:hover { background: #123b65; }
+</style>
+</head>
+<body>
+<div class="anggota-list-container">
+  <!-- HEADER -->
+  <div class="anggota-header">
+    <h3>Data Anggota Keluarga Cerdas</h3>
+    <p>Kelola data anggota keluarga Anda</p>
+  </div>
+  <!-- LIST -->
+  <div id="anggotaList" class="anggota-list"></div>
+  <!-- EMPTY STATE -->
+  <div id="anggotaEmpty" class="anggota-empty" style="display:none;">Belum ada data anggota.</div>
+  <!-- BUTTON DASHBOARD -->
+  <div class="anggota-dashboard"><button type="button" onclick="kembaliKeDashboard()">Dashboard</button></div>
+</div>
+<script src="/assets/js/api.js"></script>
+<script src="/assets/js/KeceAnggotaListJs.js"></script>
+</body>
+</html>
