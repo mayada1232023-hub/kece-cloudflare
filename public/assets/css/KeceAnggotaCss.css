@@ -1,0 +1,61 @@
+
+/*
+FILE        : KeceAnggotaCss.html
+REV         : REV-1.2
+TGL REV     : 25-11-2026
+JAM REV     : 09:00 WIB
+STATUS      : REVISI RESPONSIVE - MENUNGGU TEST
+*/
+
+* { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+body { background-color: #f4f6f9; margin: 0; padding: 15px; width: 100%; }
+.header { width: 100%; max-width: 900px; margin: 0 auto; }
+h2 { text-align: center; color: #164a7f; margin-bottom: 5px; font-size: 20px; font-weight: 700; }
+.sub-title { text-align: center; color: #7f8c8d; font-size: 13px; margin-bottom: 20px; }
+.form-group { width: 100%; margin-bottom: 15px; }
+label { display: block; width: 100%; margin-bottom: 5px; font-weight: 600; color: #34495e; font-size: 13px; }
+input, select { display: block; width: 100%; max-width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 13px; }
+input:focus, select:focus { border-color: #3498db; outline: none; }
+.row { display: flex; width: 100%; gap: 10px; }
+.col { flex: 1; min-width: 0; }
+.row .form-group { flex: 1; min-width: 0; }
+.hidden { display: none !important; }
+.btn-group { display: flex; width: 100%; gap: 10px; margin-top: 15px; }
+.btn { flex: 1; min-width: 0; padding: 12px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; transition: all 0.2s ease-in-out; text-align: center; }
+.btn-primary { background-color: #27ae60; color: white; }
+.btn-secondary { background-color: #164a7f; color: #ffffff; }
+.btn-secondary:hover { background-color: #123b65; }
+.btn:hover { filter: brightness(0.9); transform: translateY(-1px); box-shadow: 0 2px 5px rgba(0,0,0,0.15); }
+.btn:active { filter: brightness(0.8); transform: translateY(1px); box-shadow: none; }
+.btn:disabled { cursor: not-allowed; opacity: 0.6; filter: none; transform: none; }
+.alert { padding: 10px; border-radius: 6px; margin-bottom: 15px; font-size: 13px; display: none; }
+.alert-danger { background-color: #f8d7da; color: #721c24; }
+.alert-success { background-color: #d4edda; color: #155724; }
+/* FORM FRAME */
+#form_anggota {
+  width: 100%;
+  max-width: 900px;
+  margin: 18px auto 0;
+  padding: 22px;
+  box-sizing: border-box;
+  background: #ffffff;
+  border: 1px solid #d5e3f1;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px rgba(22, 74, 127, 0.08);
+}
+/* TABLET */
+@media screen and (max-width: 768px) {
+  body { padding: 12px; }
+  .header { max-width: 100%; }
+  #form_anggota { max-width: 100%; padding: 18px; }
+}
+/* HANDPHONE */
+@media screen and (max-width: 480px) {
+  body { padding: 8px; }
+  #form_anggota { padding: 14px 12px; border-radius: 11px; }
+  .row { display: block; }
+  .col { width: 100%; }
+  .btn-group { gap: 8px; }
+  .btn-group .btn { padding: 11px 6px; font-size: 12px; }
+}
+
