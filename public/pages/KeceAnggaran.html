@@ -1,0 +1,101 @@
+<!--
+FILE         : KeceAnggaran.html
+REVISI       : REV Cloudflare 1.0
+TANGGAL REV  : 20-12-2026
+JAM REV      : 08:55 WIB
+DESKRIPSI    : Konversi HTML ke Cloudflare; include diganti link CSS dan api.js sebelum KeceAnggaranJs.js; id_kel diisi JS dari ?id=; struktur REV-1.5 (PASS) dipertahankan; disimpan sebagai public/pages/KeceAnggaran.html.
+-->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KECE - Anggaran Keluarga</title>
+  <link rel="stylesheet" href="/assets/css/KeceAnggaranCss.css">
+</head>
+<body>
+  <input type="hidden" id="id_kel" value="" />
+  <div class="page">
+    <header class="page-header">
+      <h3 class="page-title">Rencana Anggaran</h3>
+      <p class="page-subtitle">Atur kebutuhan dan target keluarga berdasarkan prioritas.</p>
+    </header>
+    <!-- PETUNJUK PENGISIAN -->
+    <section class="guide-box">
+      <details>
+        <summary class="guide-title">Petunjuk Pengisian Anggaran (klik Buka/Tutup)</summary>
+        <div class="guide-content">
+          <p>Anggaran adalah rencana penggunaan uang keluarga. Silakan sesuaikan angka dan pilihan berdasarkan kebutuhan serta kondisi keluarga Anda.</p>
+          <p><strong>1. Sumber Penghasilan</strong></p>
+          <p>- Angka penghasilan yang ditampilkan merupakan perkiraan awal dari Data Rumah Tangga yang anda isi sebelumnya.</p>
+          <p>- Angka tersebut dapat disesuaikan dengan kondisi penghasilan keluarga saat ini.</p>
+          <p><strong>2. Skala Prioritas</strong>
+          <p>- Perhatikan urutan prioritas yang sudah disediakan</p>
+          <p>- Dahulukan kebutuhan yang paling penting bagi keluarga.</p>
+          <p><strong> 3. Pos Anggaran</strong></p>
+          <p>- Pilih pos anggaran sesuai kebutuhan keluarga.</p>
+          <p>- Tidak semua pos harus diisi. Sesuaikan dengan kondisi masing-masing keluarga.</p>
+          <p><strong> 4. Nominal Anggaran</strong></p>
+          <p>- Angka nominal yang sudah terisi merupakan nilai awal atau rekomendasi sistem.</p>
+          <p>- Anda boleh mengedit nominal tersebut sesuai kebutuhan dan kemampuan keluarga.</p>
+          <p>- Pastikan total anggaran tidak melebihi sumber penghasilan keluarga.</p>
+          <p><strong>5. Hasil Perhitungan</strong></p>
+          <p>- Total anggaran dan sisa uang akan dihitung otomatis oleh sistem.</p>
+          <p>- Status WAJAR, SURPLUS atau MINUS membantu Anda melihat kondisi rencana anggaran.</p>
+          <p>- Perhatikan estimasi pendapatan, total anggaran, dan sisa sumber sebelum menyimpan.</p>
+          <p>- Jika sudah sesuai, klik tombol Simpan.</p>
+        </div>
+      </details>
+    </section>
+    <section class="summary-card">
+      <div class="summary-label">ESTIMASI PENDAPATAN KELUARGA</div>
+      <div class="summary-value" id="sumberOtomatisDisplay">Rp 0</div>
+    </section>
+    <section class="month-box">
+      <label class="month-label" for="blnAnggaranSelect">BULAN ANGGARAN</label>
+      <select class="month-select" id="blnAnggaranSelect">
+        <option value="">Memuat bulan...</option>
+      </select>
+    </section>
+    <main class="budget-grid" id="budgetGridContainer">
+      <!-- Poin 1–11 dirender oleh KeceAnggaranJs.js. -->
+      <!-- Poin 12 -->
+      <section class="budget-card" id="anggaranTargetCard">
+        <div class="budget-card-header"><h3>12. Anggaran Untuk Target Keluarga</h3></div>
+        <div class="budget-card-body">
+          <label class="input-label" for="targetKeluargaSelect">Pilih Target Keluarga yang Didahulukan</label>
+          <select class="month-select" id="targetKeluargaSelect" name="targetKeluargaSelect">
+            <option value="">-- Pilih Target Keluarga --</option>
+          </select>
+          <label class="input-label" for="rencanaAnggaranTarget">Rencana Anggaran (Rp)</label>
+          <input type="number" id="rencanaAnggaranTarget" name="rencanaAnggaranTarget" min="0" step="1" value="0"/>
+        </div>
+      </section>
+    </main>
+    <section class="total-card">
+      <div class="total-row">
+        <div>
+          <div class="total-label">TOTAL ANGGARAN</div>
+          <div class="total-value" id="totAnggaranDisplay">Rp 0</div>
+        </div>
+        <div>
+          <div class="total-label">SISA SUMBER</div>
+          <div class="remaining-value" id="sisaSumberDisplay">Rp 0</div>
+        </div>
+        <div>
+          <div class="status-label">STATUS ANGGARAN</div>
+          <div class="remaining-status" id="statusAnggaranDisplay">Menunggu perhitungan</div>
+        </div>
+      </div>
+      <div class="budget-alert" id="budgetAlert" style="display:none;">Total anggaranmu melebihi pendapatan.</div>
+    </section>
+    <section class="save-area">
+      <p class="save-note">Jika sudah setuju dengan nilai anggaran, klik "Simpan".</p>
+      <button type="button" class="save-button" id="btnSimpanAnggaran" onclick="saveAnggaran()">Simpan</button>
+      <button type="button" class="btn-back" id="btnDashboard" onclick="returnToDashboard()">Dashboard</button>
+    </section>
+  </div>
+<script src="/assets/js/api.js"></script>
+<script src="/assets/js/KeceAnggaranJs.js"></script>
+</body>
+</html>
