@@ -1,0 +1,98 @@
+<!--
+FILE    : KeceAnggota.html
+REV     : REV Cloudflare 1.0
+TGL REV : 20-12-2026
+JAM REV : 09:15 WIB
+STATUS  : Konversi HTML; menunggu pengujian
+DESKRIPSI : Konversi HTML ke Cloudflare; dokumen lengkap; include diganti link CSS dan api.js sebelum KeceAnggotaJs.js; id_kel diisi JS dari ?id=; struktur Rev8.4 (PASS) dipertahankan; disimpan sebagai public/pages/KeceAnggota.html.
+-->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KECE - Anggota Keluarga</title>
+  <link rel="stylesheet" href="/assets/css/KeceAnggotaCss.css">
+</head>
+<body>
+  <div class="header">
+    <h2>Keluarga Cerdas - KECE</h2>
+    <div class="sub-title">Tambah Anggota Keluarga</div>
+    <div id="alertMsg" class="alert"></div>
+    <form id="form_anggota" onsubmit="handleFormSubmit(event)">
+      <!-- Hidden Input ID Keluarga -->
+      <input type="hidden" id="id_kel" name="id_kel"/>
+      <!-- Nama Anggota -->
+      <div class="form-group">
+        <label for="nama_anggota">Nama Anggota</label>
+        <input type="text" id="nama_anggota" name="nama_anggota" placeholder="Contoh: Ahmad Ibrahim" required />
+      </div>
+      <!-- No. WhatsApp (Pola Identik KeceDaftar.html) -->
+      <div class="row">
+        <div class="col form-group">
+          <label>No. WhatsApp</label>
+          <div class="phone-input-group">
+            <span class="phone-prefix">+62</span>
+            <input type="tel" id="nohp_input" placeholder="812 9876 5432" required oninput="sanitizePhoneInput(this)">
+          </div>
+        </div>
+      </div>
+      <!-- Peran Anggota (Dropdown Dinamis dari Master) -->
+      <div class="form-group">
+        <label for="peran_sbg">Peran Dalam Keluarga</label>
+        <select id="peran_sbg" name="peran_sbg" onchange="handlePeranChange()" required>
+          <option value="">-- Memuat Data --</option>
+        </select>
+      </div>
+      <!-- Group Custom Peran -->
+      <div id="group_peran_custom" class="form-group hidden">
+        <label for="peran_custom">Sebutkan Peran Lainnya</label>
+        <input type="text" id="peran_custom" name="peran_custom" placeholder="Contoh: Sepupu / Kakek" />
+      </div>
+      <!-- Jenis Kelamin (Dropdown Dinamis dari Master) -->
+      <div class="form-group">
+        <label for="jenis_kelamin">Jenis Kelamin</label>
+        <select id="jenis_kelamin" name="jenis_kelamin" required>
+          <option value="">-- Memuat Data --</option>
+        </select>
+      </div>
+      <!-- Status Pernikahan / Status Anggota (Dropdown Dinamis dari Master) -->
+      <div class="form-group">
+        <label for="status_pernikahan">Status Anggota</label>
+        <select id="status_pernikahan" name="status_pernikahan" onchange="handleStatusChange()" required>
+          <option value="">-- Memuat Data --</option>
+        </select>
+      </div>
+      <!-- Group Custom Status Anggota -->
+      <div id="group_status_custom" class="form-group hidden">
+        <label for="status_custom">Sebutkan Status Anggota Lainnya</label>
+        <input type="text" id="status_custom" name="status_custom" placeholder="Contoh: Duda Tanpa Anak / Reuni" />
+      </div>
+      <!-- Pendidikan (Dropdown Dinamis dari Master) -->
+      <div class="form-group">
+        <label for="pendidikan">Status Pendidikan</label>
+        <select id="pendidikan" name="pendidikan" onchange="handlePendidikanChange()">
+          <option value="">-- Memuat Data --</option>
+        </select>
+      </div>
+      <!-- Group Custom Pendidikan -->
+      <div id="group_pendidikan_custom" class="form-group hidden">
+        <label for="pendidikan_custom">Sebutkan Pendidikan Lainnya *</label>
+        <input type="text" id="pendidikan_custom" name="pendidikan_custom" placeholder="Contoh: Non-Formal / Pesantren / Kursus" />
+      </div>
+      <!-- Tanggal Lahir -->
+      <div class="form-group">
+        <label for="tanggal_lahir">Tanggal Lahir</label>
+        <input type="date" id="tanggal_lahir" name="tanggal_lahir" />
+      </div>
+      <!-- Tombol Aksi -->
+      <div class="btn-group mt-3">
+        <button type="button" class="btn btn-secondary" onclick="handleKembali()">Dashboard</button>
+        <button type="submit" id="btnSubmit" class="btn btn-primary">Simpan</button>
+      </div>
+    </form>
+  </div>
+<script src="/assets/js/api.js"></script>
+<script src="/assets/js/KeceAnggotaJs.js"></script>
+</body>
+</html>
