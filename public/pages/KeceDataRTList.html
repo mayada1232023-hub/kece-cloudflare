@@ -1,0 +1,85 @@
+<!--
+FILE    : KeceDataRTList.html
+REV     : REV Cloudflare 1.0
+TGL REV : 20-12-2026
+JAM REV : 08:40 WIB
+STATUS  : Konversi HTML; menunggu pengujian
+DESKRIPSI : Konversi HTML ke Cloudflare; dokumen lengkap; CSS tetap menyatu di head; api.js sebelum KeceDataRTListJs.js; struktur Rev1.0 (PASS) dipertahankan; disimpan sebagai public/pages/KeceDataRTList.html.
+-->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KECE - Data RT & Ekonomi Keluarga</title>
+<style>
+.data-rt-list-container { max-width: 1100px; margin: 0 auto; padding: 26px; background: #f4f7fb; border-radius: 16px; font-family: "Segoe UI", Arial, sans-serif; color: #243447; }
+/* HEADER */
+.data-rt-header { text-align: center; margin-bottom: 24px; }
+.data-rt-header h3 { margin: 0; font-size: 22px; font-weight: 700; color: #164a7f; }
+.data-rt-header p { margin: 7px 0 0; font-size: 13px; color: #6f7d8c; }
+/* LIST */
+.data-rt-list { display: flex; flex-direction: column; gap: 16px; }
+/* ROW */
+.data-rt-row { background: #ffffff; border: 1px solid #e3eaf2; border-radius: 14px; padding: 18px 20px; box-shadow: 0 2px 8px rgba(23, 74, 130, 0.06); transition: border-color 0.2s, box-shadow 0.2s; }
+.data-rt-row:hover { border-color: #9dc0e8; box-shadow: 0 4px 14px rgba(23, 74, 130, 0.10); }
+/* ID DATA RT */
+.data-rt-id { display: inline-block; background: #eaf2ff; color: #1d5fa8; font-size: 12px; font-weight: 700; letter-spacing: 0.4px; padding: 5px 12px; border-radius: 999px; margin-bottom: 14px; }
+/* SECTION */
+.data-rt-section { margin-top: 18px; }
+.data-rt-section:first-of-type { margin-top: 0; }
+.data-rt-section-title { margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid #e3eaf2; font-size: 14px; font-weight: 700; color: #164a7f; }
+/* FIELDS */
+.data-rt-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px 16px; }
+.data-rt-field { display: flex; flex-direction: column; }
+.data-rt-field label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #77879a; margin-bottom: 5px; }
+.data-rt-field input, .data-rt-field textarea { width: 100%; box-sizing: border-box; border: 1px solid #dde5ee; border-radius: 9px; background: #f8fafc; color: #243447; font-size: 13.5px; padding: 9px 11px; outline: none; }
+.data-rt-field input:disabled, .data-rt-field textarea:disabled { background: #f3f5f8; color: #4c5b6d; cursor: not-allowed; }
+.data-rt-field textarea { min-height: 70px; resize: vertical; }
+/* ACTIONS */
+.data-rt-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+.data-rt-actions button { border: none; border-radius: 9px; padding: 9px 20px; font-size: 12.5px; font-weight: 700; letter-spacing: 0.3px; cursor: pointer; transition: transform 0.15s, opacity 0.15s, box-shadow 0.15s; }
+.data-rt-actions button:hover { transform: translateY(-1px); }
+.data-rt-actions button:active { transform: translateY(0); }
+.btn-edit-data-rt { background: #eaf2ff; color: #1d5fa8; border: 1px solid #cfe0f7; }
+.btn-edit-data-rt:hover { background: #dbe9ff; }
+/* EMPTY STATE */
+.data-rt-empty { text-align: center; padding: 55px 15px; color: #7d8b9b; background: #ffffff; border: 1px dashed #d7e0ea; border-radius: 14px; }
+/* MOBILE */
+@media (max-width: 640px) {
+  .data-rt-list-container { padding: 16px; }
+  .data-rt-header h3 { font-size: 19px; }
+  .data-rt-row { padding: 15px 13px; }
+  .data-rt-fields { grid-template-columns: 1fr; }
+  .data-rt-actions { justify-content: stretch; }
+  .data-rt-actions button { flex: 1; }
+}
+/* BUTTON SIMPAN */
+.btn-simpan-data-rt { background: linear-gradient(135deg, #198754, #157347); color: #ffffff; box-shadow: 0 3px 10px rgba(25, 135, 84, 0.25); }
+.btn-simpan-data-rt:hover { opacity: 0.94; }
+/* DASHBOARD BUTTON */
+.data-rt-dashboard { display: flex; justify-content: center; margin-top: 24px; }
+.data-rt-dashboard button { background: #164a7f; color: #ffffff; border: none; border-radius: 9px; padding: 11px 30px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.data-rt-dashboard button:hover { background: #123b65; }
+</style>
+</head>
+<body>
+<div class="data-rt-list-container">
+  <!-- HEADER -->
+  <div class="data-rt-header">
+    <h3>Data Rumah Tangga Keluarga Cerdas</h3>
+    <p>Kelola data rumah tangga keluarga Anda</p>
+  </div>
+  <!-- LIST -->
+  <div id="dataRTList" class="data-rt-list"></div>
+  <!-- EMPTY STATE -->
+  <div id="dataRTEmpty" class="data-rt-empty" style="display:none;">Belum ada data rumah tangga.</div>
+  <!-- BUTTON DASHBOARD -->
+  <div class="data-rt-dashboard">
+    <button type="button" onclick="kembaliKeDashboard()">Dashboard</button>
+  </div>
+</div>
+<script src="/assets/js/api.js"></script>
+<script src="/assets/js/KeceDataRTListJs.js"></script>
+</body>
+</html>
