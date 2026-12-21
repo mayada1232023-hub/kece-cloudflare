@@ -7,6 +7,11 @@ DESKRIPSI   : Konversi frontend KeceDaftar ke Cloudflare Workers: requestKeceDaf
 STATUS      : Konversi transport frontend; menunggu deploy Apps Script, Secret, dan pengujian.
 */
 async function requestKeceDaftar(payload) { const { action, ...data } = payload; return kecePanggil(action, data); }
+const KECE_WA_ADMIN = "6281399352347";
+function bukaWhatsAppAdmin(namaKel, nohpKel, idKel) {
+  const pesan = ["Halo Admin KECE, saya sudah mendaftar.", "Nama Keluarga: " + namaKel, "No. WhatsApp: " + nohpKel, "ID Keluarga: " + idKel].join("\n");
+  window.location.href = "https://wa.me/" + KECE_WA_ADMIN + "?text=" + encodeURIComponent(pesan);
+}
 document.addEventListener("DOMContentLoaded", function () {
   const statusAplInput = document.getElementById("status_apl");
   if (statusAplInput) statusAplInput.value = "TRIAL";
@@ -372,6 +377,7 @@ async function handleFormSubmit(e) {
       document.getElementById("kabupaten_kota").innerHTML = '<option value="">-- Pilih Provinsi --</option>';
       document.getElementById("kecamatan").innerHTML = '<option value="">-- Pilih Kabupaten/Kota --</option>';
       document.getElementById("kelurahan_desa").innerHTML = '<option value="">-- Pilih Kecamatan --</option>';
+      bukaWhatsAppAdmin(formData.nama_kel, formData.nohp_kel, res.id_kel || "-");
     } else {
       const errorMessage = res && (res.message || res.error) ? (res.message || res.error) : "Tidak ada respons dari server.";
       alert("Registrasi gagal:\n" + errorMessage);
