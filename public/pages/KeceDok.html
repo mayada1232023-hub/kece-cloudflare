@@ -1,0 +1,165 @@
+<!--
+FILE        : KeceDok.html
+REVISI      : REV Cloudflare 1.0
+TANGGAL REV : 21-12-2026
+JAM REV     : 08:50 WIB
+STATUS      : Konversi HTML; menunggu pengujian
+DESKRIPSI   : Konversi HTML ke Cloudflare; CSS dipisah ke /assets/css/KeceDokCss.css; id_kel diisi JS dari ?id=; api.js sebelum KeceDokJs.js; base target dihapus; struktur REV-1.1 dipertahankan; disimpan sebagai public/pages/KeceDok.html.
+-->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KECE - Dokumen Keluarga</title>
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/KeceDokCss.css">
+</head>
+<body>
+  <!-- Loading Overlay -->
+  <div id="loadingOverlay" class="spinner-overlay d-none">
+    <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+      <span class="visually-hidden">...Sedang memproses...</span>
+    </div>
+  </div>
+  <div class="container mt-4 mb-5" style="max-width: 768px;">
+    <!-- Main Form Card -->
+    <div class="card main-card">
+      <div class="card-header-custom d-flex align-items-center justify-content-between">
+        <div>
+          <h5 class="mb-0 fw-bold"><i class="fa-solid fa-folder-open me-2"></i>Dokumen Keluarga</h5>
+          <small class="text-white-50">Arsip Anggota keluarga</small>
+        </div>
+        <span class="badge bg-white text-primary fw-bold px-3 py-2">KECE Ver 1.0</span>
+      </div>
+      <!-- PETUNJUK PENGISIAN -->
+      <section class="guide-box">
+        <details>
+          <summary class="guide-title">Petunjuk Pengisian Dokumen Keluarga (klik Buka/Tutup)</summary>
+          <div class="guide-content">
+            <p>Form Dokumen Keluarga digunakan untuk mencatat dokumen penting milik anggota keluarga agar masa berlaku dan kebutuhan pengurusannya dapat dipantau.</p>
+            <p><strong>1. Nama Dokumen</strong></p>
+            <p>- Pilih jenis dokumen yang tersedia pada daftar.</p>
+            <p>- Jika dokumen belum tersedia, pilih Saya mau input Dokumen Lain kemudian masukkan nama dokumennya.</p>
+            <p>- Nama dokumen yang sudah terdaftar jangan dimasukkan lagi.</p>
+            <p><strong>2. Tanggal Kedaluwarsa</strong></p>
+            <p>- Isi tanggal kedaluwarsa sesuai informasi pada dokumen.</p>
+            <p>- Jika dokumen tidak memiliki masa berlaku, sesuaikan dengan ketentuan pengisian pada form.</p>
+            <p><strong>3. Pengingat</strong></p>
+            <p>- Tentukan berapa hari sebelum tanggal kedaluwarsa sistem perlu memberikan pengingat.</p>
+            <p><strong>4. Anggaran dan Keterangan</strong></p>
+            <p>- Jika biaya pengurusan akan dianggarkan, pilih bulan dan pos anggaran yang sesuai.</p>
+            <p>- Gunakan kolom keterangan untuk mencatat informasi tambahan yang diperlukan.</p>
+            <p>- Periksa kembali nama dokumen dan pemiliknya sebelum menyimpan.</p>
+          </div>
+        </details>
+      </section>
+      <div class="card-body p-4">
+        <form id="formKeceDok" novalidate>
+          <!-- Hidden Context IDs -->
+          <input type="hidden" id="id_kel" name="id_kel" value="">
+          <input type="hidden" id="id_dok" name="id_dok" value="">
+          <input type="hidden" id="id_anggota" name="id_anggota" value="">
+          <!-- Section 1: Nama Dokumen (Posisi Teratas) -->
+          <div class="mb-3">
+            <label for="nama_dok" class="form-label">Nama Dokumen <span class="text-danger"></span></label>
+            <select class="form-select" id="nama_dok" name="nama_dok" required onchange="onNamaDokChange()">
+              <option value="">-- Pilih Jenis Dokumen --</option>
+            </select>
+          </div>
+          <!-- Section 1B: Custom Input Trigger DOKUMEN_LAIN -->
+          <div id="container_dokumen_lain" class="custom-input-box d-none mb-3">
+            <label for="nama_dok_custom" class="form-label text-primary">
+              <i class="fa-solid fa-file-circle-plus me-1"></i> Input Nama Dokumen Baru <span class="text-danger"></span>
+            </label>
+            <input type="text" class="form-control" id="nama_dok_custom" name="nama_dok_custom" placeholder="Contoh: Suket Domisili, Kartu BPJS">
+            <small class="text-muted mt-1 d-block">
+              * Dokumen baru ini akan terdaftar ke Master Data global jika belum pernah ada.
+            </small>
+          </div>
+          <!-- Section 2: Atas Nama (Dropdown Opsi dari kece_anggota) -->
+          <div class="mb-3">
+            <label for="atas_nama" class="form-label">Atas Nama <span class="text-danger"></span></label>
+            <select class="form-select" id="atas_nama" name="atas_nama" required onchange="onAtasNamaChange()">
+              <option value="">-- Pilih Atas Nama --</option>
+            </select>
+          </div>
+          <!-- Section 3: Masa Tanggal & Status -->
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label for="tgl_expired" class="form-label">Tanggal Expired / Jatuh Tempo</label>
+              <input type="date" class="form-control" id="tgl_expired" name="tgl_expired" onchange="calculateStatusPreview()">
+            </div>
+            <div class="col-md-6">
+              <label for="pengingat_hari" class="form-label">Pengingat H-Hari</label>
+              <input type="number" class="form-control" id="pengingat_hari" name="pengingat_hari" value="30" min="1" onchange="calculateStatusPreview()">
+            </div>
+          </div>
+          <!-- Preview Status Dokumen (Informational UX Only) -->
+          <div class="p-3 mb-3 rounded bg-light border d-flex align-items-center justify-content-between">
+            <span class="text-secondary small fw-bold">Estimasi Status Dokumen:</span>
+            <span id="badge_status_preview" class="badge bg-success badge-status-preview">BERLAKU</span>
+          </div>
+          <!-- Section 4: Estimasi & Anggaran -->
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label for="est_biaya_urus" class="form-label">Estimasi Biaya Pengurusan (Rp)</label>
+              <input type="number" class="form-control" id="est_biaya_urus" name="est_biaya_urus" placeholder="0" min="0">
+            </div>
+            <div class="col-md-6">
+              <label for="bln_anggaran" class="form-label">Bulan Anggaran</label>
+              <select class="form-select" id="bln_anggaran" name="bln_anggaran">
+                <option value="">-- Pilih Bulan --</option>
+                <option value="1">Januari</option>
+                <option value="2">Februari</option>
+                <option value="3">Maret</option>
+                <option value="4">April</option>
+                <option value="5">Mei</option>
+                <option value="6">Juni</option>
+                <option value="7">Juli</option>
+                <option value="8">Agustus</option>
+                <option value="9">September</option>
+                <option value="10">Oktober</option>
+                <option value="11">November</option>
+                <option value="12">Desember</option>
+              </select>
+            </div>
+          </div>
+          <!-- Section 5: Pos & Ke Anggaran (Otomatis oleh Sistem / Readonly) -->
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label for="pos_anggaran" class="form-label">Pos Anggaran</label>
+              <input type="text" class="form-control bg-light" id="pos_anggaran" name="pos_anggaran" value="POS_DOKUMEN" readonly tabindex="-1">
+            </div>
+            <div class="col-md-6">
+              <label for="ke_anggaran" class="form-label">Ke Anggaran</label>
+              <input type="text" class="form-control bg-light" id="ke_anggaran" name="ke_anggaran" value="KAS_KELUARGA" readonly tabindex="-1">
+            </div>
+          </div>
+          <!-- Section 6: Keterangan -->
+          <div class="mb-4">
+            <label for="ket" class="form-label">Keterangan / Catatan Tambahan</label>
+            <textarea class="form-control" id="ket" name="ket" rows="2" placeholder="Catatan tentang dokumen, dsb."></textarea>
+          </div>
+          <!-- Submit Buttons -->
+          <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+            <button type="submit" id="btnSimpan" class="btn-kece-simpan">
+              <i class="fa-solid fa-floppy-disk me-2"></i>Simpan
+            </button>
+            <button type="button" id="btnDashboard" class="btn-kece-dashboard" onclick="returnToDashboard()">
+              <i class="fa-solid fa-house me-2"></i>Dashboard
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+<script src="/assets/js/api.js"></script>
+<script src="/assets/js/KeceDokJs.js"></script>
+</body>
+</html>
