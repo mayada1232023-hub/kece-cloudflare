@@ -1,0 +1,85 @@
+<!--
+FILE        : KeceLembagaList.html
+REVISI      : REV Cloudflare 1.0
+TANGGAL REV : 21-12-2026
+JAM REV     : 09:00 WIB
+DESKRIPSI   : Halaman baru mengikuti pola KeceAsetElekList.html; dokumen lengkap; CSS menyatu di head; api.js sebelum KeceLembagaListJs.js; disimpan sebagai public/pages/KeceLembagaList.html.
+BACKEND     : getLembagaListByKel(idKel)
+              updateLembagaByIdLembaga(data)  <-- SESUAIKAN dengan nama fungsi .gs
+-->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KECE - Lembaga Investasi</title>
+<style>
+.lembaga-list-container { max-width: 1100px; margin: 0 auto; padding: 26px; background: #f4f7fb; border-radius: 16px; font-family: "Segoe UI", Arial, sans-serif; color: #243447; }
+/* HEADER */
+.lembaga-header { text-align: center; margin-bottom: 24px; }
+.lembaga-header h3 { margin: 0; font-size: 22px; font-weight: 700; color: #164a7f; }
+.lembaga-header p { margin: 7px 0 0; font-size: 13px; color: #6f7d8c; }
+/* LIST */
+.lembaga-list { display: flex; flex-direction: column; gap: 16px; }
+/* ROW */
+.lembaga-row { background: #ffffff; border: 1px solid #e3eaf2; border-radius: 14px; padding: 18px 20px; box-shadow: 0 2px 8px rgba(23, 74, 130, 0.06); transition: border-color 0.2s, box-shadow 0.2s; }
+.lembaga-row:hover { border-color: #9dc0e8; box-shadow: 0 4px 14px rgba(23, 74, 130, 0.10); }
+/* ID LEMBAGA */
+.lembaga-id { display: inline-block; background: #eaf2ff; color: #1d5fa8; font-size: 12px; font-weight: 700; letter-spacing: 0.4px; padding: 5px 12px; border-radius: 999px; margin-bottom: 14px; }
+/* SECTION */
+.lembaga-section { margin-top: 18px; }
+.lembaga-section:first-of-type { margin-top: 0; }
+.lembaga-section-title { margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid #e3eaf2; font-size: 14px; font-weight: 700; color: #164a7f; }
+/* FIELDS */
+.lembaga-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px 16px; }
+.lembaga-field { display: flex; flex-direction: column; }
+.lembaga-field label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #77879a; margin-bottom: 5px; }
+.lembaga-field input { width: 100%; box-sizing: border-box; border: 1px solid #dde5ee; border-radius: 9px; background: #f8fafc; color: #243447; font-size: 13.5px; padding: 9px 11px; outline: none; }
+.lembaga-field input:disabled { background: #f3f5f8; color: #4c5b6d; cursor: not-allowed; }
+/* ACTIONS */
+.lembaga-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+.lembaga-actions button { border: none; border-radius: 9px; padding: 9px 20px; font-size: 12.5px; font-weight: 700; letter-spacing: 0.3px; cursor: pointer; transition: transform 0.15s, opacity 0.15s, box-shadow 0.15s; }
+.lembaga-actions button:hover { transform: translateY(-1px); }
+.lembaga-actions button:active { transform: translateY(0); }
+.btn-edit-lembaga { background: #eaf2ff; color: #1d5fa8; border: 1px solid #cfe0f7; }
+.btn-edit-lembaga:hover { background: #dbe9ff; }
+/* BUTTON SIMPAN */
+.btn-simpan-lembaga { background: linear-gradient(135deg, #198754, #157347); color: #ffffff; box-shadow: 0 3px 10px rgba(25, 135, 84, 0.25); }
+.btn-simpan-lembaga:hover { opacity: 0.94; }
+/* EMPTY STATE */
+.lembaga-empty { text-align: center; padding: 55px 15px; color: #7d8b9b; background: #ffffff; border: 1px dashed #d7e0ea; border-radius: 14px; }
+/* DASHBOARD BUTTON */
+.lembaga-dashboard { display: flex; justify-content: center; margin-top: 24px; }
+.lembaga-dashboard button { background: #164a7f; color: #ffffff; border: none; border-radius: 9px; padding: 11px 30px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.lembaga-dashboard button:hover { background: #123b65; }
+/* MOBILE */
+@media (max-width: 640px) {
+  .lembaga-list-container { padding: 16px; }
+  .lembaga-header h3 { font-size: 19px; }
+  .lembaga-row { padding: 15px 13px; }
+  .lembaga-fields { grid-template-columns: 1fr; }
+  .lembaga-actions { justify-content: stretch; }
+  .lembaga-actions button { flex: 1; }
+}
+</style>
+</head>
+<body>
+<div class="lembaga-list-container">
+  <!-- HEADER -->
+  <div class="lembaga-header">
+    <h3>Data Lembaga Investasi Keluarga Cerdas</h3>
+    <p>Kelola data lembaga tujuan investasi keluarga Anda</p>
+  </div>
+  <!-- LIST -->
+  <div id="lembagaList" class="lembaga-list"></div>
+  <!-- EMPTY STATE -->
+  <div id="lembagaEmpty" class="lembaga-empty" style="display:none;">Belum ada data lembaga.</div>
+  <!-- BUTTON DASHBOARD -->
+  <div class="lembaga-dashboard">
+    <button type="button" onclick="kembaliKeDashboard()">Dashboard</button>
+  </div>
+</div>
+<script src="/assets/js/api.js"></script>
+<script src="/assets/js/KeceLembagaListJs.js"></script>
+</body>
+</html>
