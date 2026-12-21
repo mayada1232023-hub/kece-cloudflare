@@ -8,5 +8,9 @@
     "directory": "./public",
     "binding": "ASSETS",
     "run_worker_first": ["/api/*"]
-  }
+  },
+  "vars": {
+    "APPS_SCRIPT_URL": "https://script.google.com/macros/s/AKfycbxqhDamWepHDKvJsAA5EjCuRIwbsKvi2TioOS2VfLJheOqhQk1cTw5hxQiBWo-qqHrm/exec"
+  },
+  "observability": { "enabled": true, "head_sampling_rate": 1 }
 }
