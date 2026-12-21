@@ -28,8 +28,8 @@ const KeceJurnalOutJs = {
       'id_kel', 'entryContextCard', 'selectEntryOleh', 'formPengeluaran', 'saldoValue', 'inputTanggalPengeluaran',
       'selectNamaPengeluaran', 'inputQtyOut', 'selectSatuan', 'satuanCustomContainer', 'inputSatuanCustom',
       'prevQtyOut', 'prevSatuan', 'pengeluaranCustomContainer', 'inputPengeluaranCustom', 'selectPokPrioritas',
-      'selectUntukSiapa', 'inputBiayaPengeluaran', 'inputKetPengeluaran', 'prevTanggalPengeluaran', 'prevUntukSiapa',
-      'prevNamaPengeluaran', 'prevPokPrioritas', 'prevBiayaPengeluaran', 'prevPencatatPengeluaran', 'btnSimpanPengeluaran',
+      'selectUntukSiapa', 'inputHargaItem','inputBiayaPengeluaran', 'inputKetPengeluaran', 'prevTanggalPengeluaran', 'prevUntukSiapa',
+      'prevNamaPengeluaran', 'prevPokPrioritas', 'prevHargaItem','prevBiayaPengeluaran', 'prevPencatatPengeluaran', 'btnSimpanPengeluaran',
       'outcomeMessage', 'confirmDuplikasiOverlay', 'confirmDuplikasiMessage', 'btnKonfirmasiDuplikasiOk', 'btnKonfirmasiDuplikasiCancel'
     ];
     this.el = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
@@ -193,10 +193,8 @@ const KeceJurnalOutJs = {
     const val = String(value || '').trim().toLowerCase();
     return val === 'lainnya' || val === 'lainnya_';
   },
-  getCleanAmount(element) {
-    if (!element) return 0;
-    return Number(String(element.value || '').replace(/[^\d]/g, '')) || 0;
-  },
+  getCleanAmount(element) { if (!element) return 0; return Number(String(element.value || '').replace(/[^\d]/g, '')) || 0; },
+  hitungBiaya() { return Math.round((Number(this.el.inputQtyOut?.value) || 0) * this.getCleanAmount(this.el.inputHargaItem)); },
   formatRupiah(value) {
     return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(value) || 0);
   },
@@ -234,7 +232,7 @@ const KeceJurnalOutJs = {
         } this.updatePreviewPengeluaran();
       });
     }
-    this.bindAmountMasking(this.el.inputBiayaPengeluaran);
+    this.bindAmountMasking(this.el.inputHargaItem);
     [
       this.el.inputTanggalPengeluaran, this.el.selectNamaPengeluaran, this.el.inputQtyOut, this.el.selectSatuan,
       this.el.inputSatuanCustom, this.el.selectPokPrioritas, this.el.selectUntukSiapa, this.el.inputKetPengeluaran
@@ -262,7 +260,10 @@ const KeceJurnalOutJs = {
   // 5. PREVIEW PENGELUARAN
   // ============================================================
   updatePreviewPengeluaran() {
-    const selectedText = element => element && element.value ? element.options[element.selectedIndex]?.textContent || element.value : '-';
+    if (this.el.inputBiayaPengeluaran) 
+      this.el.inputBiayaPengeluaran.value = this.hitungBiaya() ? this.hitungBiaya().toLocaleString('id-ID') : '';
+    const selectedText = element => element && element.value ? element.options[element.selectedIndex]?
+      .textContent || element.value : '-';
     const preview = {
       prevTanggalPengeluaran: this.el.inputTanggalPengeluaran?.value || '-',
       prevUntukSiapa: selectedText(this.el.selectUntukSiapa),
@@ -270,7 +271,8 @@ const KeceJurnalOutJs = {
       prevQtyOut: this.el.inputQtyOut?.value || '-',
       prevSatuan: this.getSatuanLabel(),
       prevPokPrioritas: selectedText(this.el.selectPokPrioritas),
-      prevBiayaPengeluaran: this.formatRupiah(this.getCleanAmount(this.el.inputBiayaPengeluaran)),
+      prevHargaItem: this.formatRupiah(this.getCleanAmount(this.el.inputHargaItem)),
+      prevBiayaPengeluaran: this.formatRupiah(this.hitungBiaya()),
       prevPencatatPengeluaran: this.el.selectEntryOleh?.value || '-'
     };
     Object.entries(preview).forEach(([id, value]) => {
@@ -306,7 +308,8 @@ const KeceJurnalOutJs = {
     const namaPengeluaran = this.isLainnyaValue(pilihanPengeluaran) ? namaPengeluaranCustom : pilihanPengeluaran;
     const namaKelompok = this.el.selectPokPrioritas?.value.trim() || '';
     const untukSiapa = this.el.selectUntukSiapa?.value.trim() || '';
-    const biayaPengeluaran = this.getCleanAmount(this.el.inputBiayaPengeluaran);
+    const hargaItem = this.getCleanAmount(this.el.inputHargaItem);
+    const biayaPengeluaran = this.hitungBiaya();
     const ket = this.el.inputKetPengeluaran?.value.trim() || '';
     if (!idKel) return alert('Context keluarga tidak tersedia.');
     if (!tglJurnalOut) return alert('Tanggal pengeluaran wajib diisi.');
@@ -318,6 +321,8 @@ const KeceJurnalOutJs = {
     if (!Number.isFinite(qtyOut) || qtyOut <= 0) return alert('Qty wajib diisi dan harus lebih besar dari nol.');
     if (!satuanPilihan) return alert('Pilih satuan pengeluaran.');
     if (this.isLainnyaValue(satuanPilihan) && !satuanCustom) { alert('Nama satuan lainnya wajib diisi.'); this.el.inputSatuanCustom?.focus(); return; }
+    if (hargaItem <= 0) { return alert('Harga item harus lebih besar dari nol.'); }
+    if (this.el.inputHargaItem) { this.el.inputHargaItem.value = ''; }
     if (biayaPengeluaran <= 0) { return alert('Biaya pengeluaran harus lebih besar dari nol.'); }
     const payload = {
       id_kel: idKel,
@@ -332,6 +337,7 @@ const KeceJurnalOutJs = {
       satuan_custom: satuanCustom,
       nama_pengeluaran_pilihan: pilihanPengeluaran,
       nama_pengeluaran_custom: namaPengeluaranCustom,
+      harga_item: hargaItem,
       biaya_pengeluaran: biayaPengeluaran,
       ket: ket,
       konfirmasi_duplikasi: 'FALSE'
@@ -391,6 +397,7 @@ const KeceJurnalOutJs = {
     this.hideSection(this.el.satuanCustomContainer);
     if (this.el.selectPokPrioritas) { this.el.selectPokPrioritas.value = ''; }
     if (this.el.selectUntukSiapa) { this.el.selectUntukSiapa.value = ''; }
+    if (this.el.inputHargaItem) { this.el.inputHargaItem.value = ''; }
     if (this.el.inputBiayaPengeluaran) { this.el.inputBiayaPengeluaran.value = ''; }
     if (this.el.inputKetPengeluaran) { this.el.inputKetPengeluaran.value = ''; }
     if (this.el.inputPengeluaranCustom) { this.el.inputPengeluaranCustom.value = ''; this.el.inputPengeluaranCustom.required = false; }
