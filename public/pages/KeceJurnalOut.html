@@ -78,12 +78,20 @@ STATUS      : Konversi HTML; menunggu pengujian
 <label class="field-label" for="inputSatuanCustom">Isi Satuan Lainnya</label>
 <input type="text" id="inputSatuanCustom" class="field-input" placeholder="Masukkan satuan baru" autocomplete="off">
 </div>
-<!-- BIAYA PENGELUARAN -->
+<!-- HARGA ITEM (INPUT USER) -->
+<div class="field">
+<label class="field-label" for="inputHargaItem">Harga Item</label>
+<div class="nominal-box">
+<span class="nominal-prefix">Rp</span>
+<input type="text" id="inputHargaItem" class="field-input nominal-input" placeholder="0" inputmode="numeric" autocomplete="off">
+</div>
+</div>
+<!-- BIAYA PENGELUARAN (DIHITUNG SISTEM: qty_out x harga_item) -->
 <div class="field">
 <label class="field-label" for="inputBiayaPengeluaran">Biaya Pengeluaran</label>
 <div class="nominal-box">
 <span class="nominal-prefix">Rp</span>
-<input type="text" id="inputBiayaPengeluaran" class="field-input nominal-input" placeholder="0" autocomplete="off">
+<input type="text" id="inputBiayaPengeluaran" class="field-input nominal-input" placeholder="0" autocomplete="off" readonly>
 </div>
 </div>
 <!-- KELOMPOK PRIORITAS -->
@@ -129,7 +137,10 @@ STATUS      : Konversi HTML; menunggu pengujian
 <span id="prevSatuan" class="preview-value">-</span>
 </div>
 <div class="preview-row">
-<span class="preview-key">Biaya Pengeluaran</span>
+<span class="preview-key">Harga Item:</span>
+<span id="prevHargaItem" class="preview-value">Rp 0</span>
+</div>
+<span class="preview-key">Biaya Pengeluaran:</span>
 <span id="prevBiayaPengeluaran" class="preview-value">Rp 0</span>
 </div>
 <div class="preview-row">
