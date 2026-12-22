@@ -388,7 +388,7 @@ function resetForm() {
 function returnToDashboard() {
   const idKel = getIdKel();
   if (!idKel) { alert("ID Keluarga tidak ditemukan."); return; }
-  window.location.href = "/KeceDashboardUser.html?id=" + encodeURIComponent(idKel);
+  window.location.href = "/pages/KeceDashboardUser.html?id=" + encodeURIComponent(idKel);
 }
 function showLoading(show) {
   const overlay = document.getElementById("loadingOverlay");
