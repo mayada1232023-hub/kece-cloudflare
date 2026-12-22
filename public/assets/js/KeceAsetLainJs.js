@@ -264,7 +264,7 @@ async function saveKeceAsetLain() {
   };
   const btnSimpan = document.querySelector('button[onclick="saveKeceAsetLain()"]');
   isAsetLainSaving = true;
-  if (btnSimpan) { btnSimpan.disabled = true; btnSimpan.textContent = "Menyimpan..."; }
+  if (btnSimpan) { btnSimpan.disabled = true; btnSimpan.textContent = "...Sedang proses menyimpan..."; }
   asetLainNamaBaruDisimpan = isNamaAsetBaru;
   try {
     const response = await kecePanggil("simpanDataAsetLain", { formData: formData });
