@@ -1,87 +1,20 @@
 /*
-FILE    : KeceAsetKendaraanCss.css
-REV     : Rev1.0
-TGL REV : 10-11-2026
-JAM REV : 12.22 WIB
-DESKRIPSI: CSS Form Data Aset Kendaraan
-STATUS  : Pass
+FILE        : KeceAsetKendaraanCss.css
+REVISI      : REV Cloudflare 1.0
+TANGGAL REV : 22-12-2026
+JAM REV     : 13:45 WIB
+DESKRIPSI   : CSS Form Aset Kendaraan untuk Bootstrap 5; header tengah, tombol Dashboard biru, tombol Simpan hijau; tanpa reset global agar tidak bentrok dengan Bootstrap.
 */
-  body {
-    background-color: #f8f9fa;
-    padding: 20px;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  }
-  .card {
-    border: none;
-    border-radius: 12px;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-  }
-  .card-header {
-    background-color: #ffffff;
-    border-bottom: 2px solid #f1f3f5;
-    border-radius: 12px 12px 0 0 !important;
-    padding: 1.2rem 1.5rem;
-  }
-  .header-kendaraan {
-    text-align: center;
-    width: 100%;
-  }
-  .form-title {
-    text-align: left;
-    margin-top: 0;
-    margin-bottom: 0;
-    font-weight: 700;
-  }
-  .form-label {
-    font-weight: 600;
-    color: #495057;
-    font-size: 0.875rem;
-  }
-  .required::after {
-    content: " *";
-    color: #dc3545;
-  }
-  .form-control,
-  .form-select {
-    border-radius: 8px;
-    border: 1px solid #ced4da;
-    padding: 0.55rem 0.75rem;
-  }
-  .form-control:focus,
-  .form-select:focus {
-    border-color: #0d6efd;
-    box-shadow: 0 0 0 0.25rem rgba(13,110,253,0.15);
-  }
-  /* BUTTON DASHBOARD - BIRU */
-  .btn-dashboard {
-    background-color: #0d6efd !important;
-    border-color: #0d6efd !important;
-    color: #ffffff !important;
-    border-radius: 8px;
-    padding: 0.6rem 1.5rem;
-    font-weight: 600;
-  }
-  .btn-dashboard:hover {
-    background-color: #0b5ed7 !important;
-    border-color: #0a58ca !important;
-    color: #ffffff !important;
-  }
-  /* BUTTON SIMPAN - HIJAU */
-  .btn-simpan {
-    background-color: #198754 !important;
-    border-color: #198754 !important;
-    color: #ffffff !important;
-    border-radius: 8px;
-    padding: 0.6rem 1.5rem;
-    font-weight: 600;
-  }
-  .btn-simpan:hover {
-    background-color: #157347 !important;
-    border-color: #146c43 !important;
-    color: #ffffff !important;
-  }
-  .read-only-bg {
-    background-color: #e9ecef;
-    cursor: not-allowed;
-  }
-
+body { background-color: #f8fafc; color: #0f172a; }
+.card { border: 1px solid #cbd5e1; border-radius: 8px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); }
+.card-header { background-color: #ffffff; border-bottom: 2px solid #eff6ff; }
+.header-kendaraan { text-align: center; }
+.header-kendaraan h4 { color: #1e3a8a; }
+.form-title { text-align: left; margin: 0; font-size: 1.05rem; font-weight: 600; color: #1e3a8a; }
+.form-label { font-size: 0.85rem; font-weight: 600; }
+.form-control:focus, .form-select:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15); }
+.read-only-bg { background-color: #f1f5f9; color: #64748b; cursor: not-allowed; }
+.btn-dashboard, .btn-simpan { min-width: 120px; min-height: 44px; font-weight: 600; }
+.btn-dashboard { --bs-btn-color: #ffffff; --bs-btn-bg: #2563eb; --bs-btn-border-color: #2563eb; --bs-btn-hover-color: #ffffff; --bs-btn-hover-bg: #1d4ed8; --bs-btn-hover-border-color: #1d4ed8; --bs-btn-active-color: #ffffff; --bs-btn-active-bg: #1e40af; --bs-btn-active-border-color: #1e40af; --bs-btn-disabled-color: #ffffff; --bs-btn-disabled-bg: #2563eb; --bs-btn-disabled-border-color: #2563eb; }
+.btn-simpan { --bs-btn-color: #ffffff; --bs-btn-bg: #16a34a; --bs-btn-border-color: #16a34a; --bs-btn-hover-color: #ffffff; --bs-btn-hover-bg: #15803d; --bs-btn-hover-border-color: #15803d; --bs-btn-active-color: #ffffff; --bs-btn-active-bg: #166534; --bs-btn-active-border-color: #166534; --bs-btn-disabled-color: #ffffff; --bs-btn-disabled-bg: #16a34a; --bs-btn-disabled-border-color: #16a34a; }
+@media (max-width: 480px) { .btn-dashboard, .btn-simpan { flex: 1 1 0; } }
