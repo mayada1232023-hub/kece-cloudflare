@@ -122,7 +122,7 @@ async function handleFormSubmit(event) {
   const btnSimpan = document.getElementById('btnSimpan');
   if (btnSimpan.disabled) return;
   btnSimpan.disabled = true;
-  btnSimpan.innerText = 'Menyimpan...';
+  btnSimpan.innerText = '...Sedang proses menyimpan...';
   const formData = {
     id_askend: document.getElementById('id_askend').value,
     id_kel: document.getElementById('id_kel').value.trim(),
