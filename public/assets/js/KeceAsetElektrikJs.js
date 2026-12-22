@@ -136,7 +136,7 @@ async function handleFormSubmit(e) {
   const qty = Number(document.getElementById('qty')?.value);
   if (!Number.isInteger(qty) || qty < 1) { showAlert('Qty harus berupa angka bulat minimal 1.'); return; }
   btnSave.disabled = true;
-  btnSave.textContent = 'Menyimpan...';
+  btnSave.textContent = '...Sedang proses menyimpan...';
   const formData = {
     id_aset_elek:document.getElementById('id_aset_elek').value,
     id_kel:document.getElementById('id_kel').value,
