@@ -36,6 +36,7 @@ function siapkanFieldTambahanAsetElek_() {
     const label = document.createElement('label');
     label.htmlFor = item.inputId;
     label.textContent = item.label;
+    label.style.cssText = 'background:#fff3cd;color:#664d03;border:1px solid #ffc107;border-radius:4px;padding:2px 8px;display:inline-block;';
     const input = document.createElement('input');
     input.type = 'text';
     input.id = item.inputId;
