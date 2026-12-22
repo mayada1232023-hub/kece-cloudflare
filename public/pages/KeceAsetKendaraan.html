@@ -1,0 +1,121 @@
+<!--
+FILE        : KeceAsetKendaraan.html
+REVISI      : REV Cloudflare 1.0
+TANGGAL REV : 22-12-2026
+JAM REV     : 13:35 WIB
+DESKRIPSI   : Konversi dari REV 2.0 (30-08-2026): hapus base target dan include Apps Script; link CSS dan script statis (api.js); tambah charset, viewport, title; struktur form dipertahankan.
+-->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KECE - Aset Kendaraan</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="/assets/css/KeceAsetKendaraanCss.css">
+</head>
+<body>
+<!-- Alert Box -->
+<div class="container my-3">
+  <div id="alertBox" class="alert" style="display: none;" role="alert"></div>
+  <div class="card p-2">
+    <div class="card-header">
+      <!-- Judul utama posisi tengah -->
+      <div class="header-kendaraan mb-3">
+        <h4 class="fw-bold mb-1"><i class="bi bi-car-front-fill text-primary"></i>Modul Aset Kendaraan</h4>
+        <p class="text-muted small mb-0">Kelola dan catat data aset kendaraan keluarga</p>
+      </div>
+      <!-- Judul form posisi kiri -->
+      <h5 id="formTitle" class="form-title">Input Data Aset Kendaraan</h5>
+    </div>
+      <div class="card-body">
+        <form id="formKeceKendaraan" onsubmit="handleFormSubmit(event)">
+          <input type="hidden" id="id_askend" name="id_askend">
+          <input type="hidden" id="id_kel" name="id_kel">
+          <div class="row">
+            <div class="col-md-4 mb-3">
+              <label class="form-label">Jenis Kendaraan</label>
+              <select class="form-select" id="js_kend" name="js_kend" required onchange="hitungHargaNow()">
+                <option value="">-- Memuat Opsi... --</option>
+              </select>
+            </div>
+            <div class="col-md-4 mb-3">
+              <label class="form-label">Nama Aset Kendaraan</label>
+              <input type="text" class="form-control" id="nama_aset_kend" name="nama_aset_kend" placeholder="Misal: Motor Honda Beat" required>
+            </div>
+            <div class="col-md-4 mb-3">
+              <label class="form-label">Status Aset</label>
+              <select class="form-select" id="status_as" name="status_as" required>
+                <option value="">-- Memuat Opsi... --</option>
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-3 mb-3">
+              <label class="form-label">Jumlah (Qty)</label>
+              <input type="number" class="form-control" id="qty_as" name="qty_as" min="1" value="1" required>
+            </div>
+            <div class="col-md-3 mb-3">
+              <label class="form-label">Tahun Produksi</label>
+              <input type="number" class="form-control" id="thn_produksi" name="thn_produksi" placeholder="YYYY" min="1900" max="2099" required>
+            </div>
+            <div class="col-md-3 mb-3">
+              <label class="form-label">Tanggal Beli</label>
+              <input type="date" class="form-control" id="tgl_beli" name="tgl_beli" required onchange="hitungHargaNow()">
+            </div>
+            <div class="col-md-3 mb-3">
+              <label class="form-label">Kondisi Aset</label>
+              <select class="form-select" id="kondisi_as" name="kondisi_as" required>
+                <option value="">-- Memuat Opsi... --</option>
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-3 mb-3">
+              <label class="form-label">Harga Beli (Rp)</label>
+              <input type="number" class="form-control" id="harga_beli" name="harga_beli" min="0" required oninput="hitungHargaNow()">
+            </div>
+            <div class="col-md-3 mb-3">
+              <label class="form-label">Cara Bayar</label>
+              <!-- Dropdown Statis Cara Bayar -->
+              <select class="form-select" id="cara_bayar" name="cara_bayar" required onchange="toggleCicilanField()">
+                <option value="CASH" selected>CASH</option>
+                <option value="CICIL">CICIL</option>
+              </select>
+            </div>
+            <div class="col-md-3 mb-3" id="boxCicilan" style="display: none;">
+              <label class="form-label">Cicilan / Bulan (Rp)</label>
+              <input type="number" class="form-control" id="cicilan_per_bln" name="cicilan_per_bln" min="0" value="0" placeholder="Rp / Bulan">
+            </div>
+            <div class="col-md-3 mb-3">
+              <label class="form-label">Harga Now (Estimasi Susut)</label>
+              <input type="number" class="form-control read-only-bg" id="harga_now" name="harga_now" readonly>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-4 mb-3">
+              <label class="form-label">Masa Pakai (Bulan)</label>
+              <input type="number" class="form-control" id="masa_pakai" name="masa_pakai" min="1" placeholder="Misal: 48" required>
+            </div>
+            <div class="col-md-4 mb-3">
+              <label class="form-label">Atas Nama</label>
+              <input type="text" class="form-control" id="atas_nama" name="atas_nama" placeholder="Nama Pemilik di STNK/BPKB" required>
+            </div>
+            <div class="col-md-4 mb-3">
+              <label class="form-label">KM / Hari</label>
+              <input type="number" class="form-control" id="km_per_hari" name="km_per_hari" min="0" placeholder="Estimasi Jarak Tempuh Harian" required>
+            </div>
+          </div>
+          <div class="d-flex justify-content-end gap-2 mt-3">
+            <button type="button" class="btn btn-dashboard" onclick="kembaliKeDashboard()">Dashboard</button>
+            <button type="submit" class="btn btn-simpan" id="btnSimpan">Simpan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/KeceAsetKendaraanJs.js"></script>
+</body>
+</html>
