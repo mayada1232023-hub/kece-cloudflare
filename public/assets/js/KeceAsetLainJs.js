@@ -76,8 +76,8 @@ function siapkanFieldNamaAsetLainnya() {
   container.style.marginTop = "10px";
   const label = document.createElement("label");
   label.htmlFor = "nama_aset_custom";
-  label.textContent = "Nama Aset yang Diinginkan";
-  
+  label.textContent = "Nama Aset Lain Baru";
+  label.style.color = "#ffc107";
   const input = document.createElement("input");
   input.type = "text";
   input.id = "nama_aset_custom";
