@@ -1,0 +1,206 @@
+<!--
+FILE        : KeceAsetMainten.html
+REVISI      : REV Cloudflare 1.0
+TANGGAL REV : 22-12-2026
+JAM REV     : 16:30 WIB
+DESKRIPSI   : Konversi dari REV-1.0 (28-11-2026, PASS): hapus sintaks template id_kel dan include Apps Script; link CSS dan script statis (api.js); struktur form maintenance kendaraan dipertahankan.
+-->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Maintenance Kendaraan - KECE</title>
+  <link rel="stylesheet" href="/assets/css/KeceAsetMaintenCss.css">
+</head>
+<body>
+  <!-- CONTEXT KELUARGA: id_kel = boundary utama READ/WRITE -->
+  <input type="hidden" id="id_kel" name="id_kel" value="">
+  <main class="maintenance-page">
+    <!-- ================= HEADER ================= -->
+    <header class="step-header">
+      <h1 class="step-title">Maintenance Kendaraan</h1>
+      <p class="step-subtitle">Catat perawatan dan servis kendaraan keluarga</p>
+    </header>
+    <!-- ============ FORM TRANSAKSI MAINTENANCE ============ -->
+    <section id="formAsetMainten" class="form-card">
+      <div class="form-card-header">
+        <h4 class="form-title">Detail Transaksi Maintenance</h4>
+        <p class="form-description">Pilih kendaraan dan catat transaksi perawatannya.</p>
+      </div>
+      <form id="formMainten">
+        <!-- IDENTITAS TRANSAKSI -->
+        <input type="hidden" id="idMainten" name="id_mainten">
+        <input type="hidden" id="idAskend" name="id_askend">
+        <input type="hidden" id="estTotBiaya" name="est_tot_biaya">
+        <!-- ============ IDENTITAS KENDARAAN ============ -->
+        <section class="form-section" id="sectionIdentitasKendaraan">
+          <h5 class="section-title">1. Identitas Kendaraan</h5>
+          <div class="field">
+            <label class="field-label" for="selectJenisKend">Jenis Kendaraan</label>
+            <select id="selectJenisKend" name="jenis_kend" class="field-select" required>
+              <option value="">-- Pilih Jenis Kendaraan --</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="selectNamaAskend">Nama Kendaraan</label>
+            <select id="selectNamaAskend" name="nama_askend" class="field-select" disabled required>
+              <option value="">-- Pilih Kendaraan --</option>
+            </select>
+          </div>
+        </section>
+        <!-- ============ HISTORI MAINTENANCE TERAKHIR ============ -->
+        <section class="form-section" id="sectionHistoriMaintenance">
+          <h5 class="section-title">2. Histori Maintenance Terakhir</h5>
+          <div class="field">
+            <label class="field-label" for="inputTglAkhirService">Tanggal Maintenance Sebelumnya</label>
+            <input type="date" id="inputTglAkhirService" name="tgl_akhir_service" class="field-input" readonly>
+            <small class="form-description">Diisi otomatis dari histori maintenance kendaraan.</small>
+          </div>
+          <div class="field">
+            <label class="field-label" for="inputKmAkhir">Kilometer Sebelumnya (KM)</label>
+            <input type="number" id="inputKmAkhir" name="km_akhir" class="field-input" min="0" readonly>
+            <small class="form-description">Diisi otomatis dari histori maintenance kendaraan.</small>
+          </div>
+        </section>
+        <!-- ============ MAINTENANCE SEKARANG ============ -->
+        <section class="form-section" id="sectionMaintenanceSekarang">
+          <h5 class="section-title">3. Maintenance Sekarang</h5>
+          <div class="field">
+            <label class="field-label" for="inputTglNowService">Tanggal Maintenance Sekarang</label>
+            <input type="date" id="inputTglNowService" name="tgl_now_service" class="field-input" required>
+          </div>
+          <div class="field">
+            <label class="field-label" for="inputKmNow">Kilometer Sekarang (KM)</label>
+            <input type="number" id="inputKmNow" name="km_now" class="field-input" min="0" step="1" placeholder="Masukkan odometer saat ini" required>
+          </div>
+          <div class="field">
+            <label class="field-label" for="inputKmPerHari">Rata-rata Penggunaan Kendaraan (KM/Hari)</label>
+            <input type="number" id="inputKmPerHari" name="km_per_hari" class="field-input" min="0.01" step="0.01" placeholder="Contoh: 100" required>
+            <small class="form-description">Digunakan sistem untuk memperkirakan waktu tercapainya interval kilometer.</small>
+          </div>
+        </section>
+        <!-- ============ SPARE PART / LAYANAN ============ -->
+        <section class="form-section" id="sectionPartsMaintenance">
+          <h5 class="section-title">4. Spare Part / Layanan Maintenance</h5>
+          <div class="field">
+            <label class="field-label" for="selectNamaParts">Spare Part / Layanan</label>
+            <select id="selectNamaParts" name="nama_parts" class="field-select" disabled>
+              <option value="">-- Pilih Spare Part / Layanan --</option>
+            </select>
+          </div>
+          <div class="field" id="containerNamaPartsLainnya" style="display:none;">
+            <label class="field-label" for="inputNamaPartsLainnya">Nama Maintenance Lainnya</label>
+            <input type="text" id="inputNamaPartsLainnya" name="nama_parts_lainnya" class="field-input" maxlength="150" placeholder="Masukkan nama maintenance">
+          </div>
+          <div class="field">
+            <label class="field-label" for="inputEstHargaParts">Estimasi Harga per Parts (Rp)</label>
+            <input type="text" id="inputEstHargaParts" name="est_harga_parts" class="field-input" inputmode="numeric" placeholder="Masukkan harga" required>
+          </div>
+          <div class="field">
+            <label class="field-label" for="inputQtyParts">Jumlah Parts</label>
+            <input type="number" id="inputQtyParts" name="qty_parts" class="field-input" min="1" step="1" value="1" required>
+          </div>
+          <div class="field">
+            <label class="field-label" for="inputEstTotBiayaPreview">Estimasi Total Biaya Item (Rp)</label>
+            <input type="number" id="inputEstTotBiayaPreview" class="field-input" readonly placeholder="Dihitung otomatis">
+          </div>
+        </section>
+        <!-- ============ DAFTAR PARTS TRANSAKSI ============ -->
+        <section class="form-section" id="containerTabelParts" style="display:none;">
+          <h5 class="section-title">5. Daftar Parts dalam Transaksi</h5>
+          <div class="table-responsive">
+            <table class="data-table" id="tblRincianParts">
+              <thead>
+                <tr>
+                  <th class="text-center">No</th>
+                  <th>Nama Parts</th>
+                  <th class="text-end">Harga (Rp)</th>
+                  <th class="text-center">Qty</th>
+                  <th class="text-end">Total (Rp)</th>
+                  <th class="text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyRincianParts"></tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="4" class="text-end">Total Transaksi:</td>
+                  <td class="text-end" id="totalBiaya">Rp 0</td>
+                  <td></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </section>
+        <!-- ============ AKSI LOOPING PARTS ============ -->
+        <section class="form-section" id="sectionMultiPartOps">
+          <div class="action-question">
+            <h5 class="section-title">Apakah ada parts atau layanan lainnya?</h5>
+            <p class="form-description">Klik Tambah untuk memasukkan item berikutnya atau Cukup untuk menyelesaikan input parts.</p>
+            <div class="action-buttons">
+              <button type="button" id="btnTambahLagi" class="btn-primary">Tambah</button>
+              <button type="button" id="btnCukup" class="btn-success">Cukup</button>
+            </div>
+          </div>
+        </section>
+        <!-- ============ INTERVAL DAN PREDIKSI HASIL SISTEM ============ -->
+        <section class="form-section" id="sectionIntervalPrediksi" style="display:none;">
+          <h5 class="section-title">6. Interval dan Prediksi Maintenance</h5>
+          <div class="field">
+            <label class="field-label" for="outputIntervalKm">Interval Kilometer (KM)</label>
+            <input type="number" id="outputIntervalKm" name="interval_km" class="field-input" readonly>
+          </div>
+          <div class="field">
+            <label class="field-label" for="outputIntervalBln">Interval Waktu (Bulan)</label>
+            <input type="number" id="outputIntervalBln" name="interval_bln" class="field-input" readonly>
+          </div>
+          <div class="field">
+            <label class="field-label" for="outputKmNext">Prediksi Kilometer Service Berikutnya</label>
+            <input type="number" id="outputKmNext" name="km_next" class="field-input" readonly>
+          </div>
+          <div class="field">
+            <label class="field-label" for="outputTglNextService">Prediksi Tanggal Service Berikutnya</label>
+            <input type="date" id="outputTglNextService" name="tgl_next_service" class="field-input" readonly>
+          </div>
+          <div class="field">
+            <label class="field-label" for="outputStatusMainten">Status Maintenance</label>
+            <input type="text" id="outputStatusMainten" name="status_mainten" class="field-input" readonly>
+          </div>
+          <div class="field">
+            <label class="field-label" for="inputCatatan">Catatan</label>
+            <textarea id="inputCatatan" name="catatan" class="field-textarea" rows="3" maxlength="1000" placeholder="Catatan tambahan transaksi maintenance..."></textarea>
+          </div>
+        </section>
+        <!-- ============ PREVIEW DAN TOMBOL AKSI ============ -->
+        <section class="preview-card" id="sectionPreviewMaintenance">
+          <h5 class="preview-title">Aksi Transaksi Maintenance</h5>
+          <div class="action-buttons">
+            <button type="button" id="btnDashboard" class="btn-secondary">Dashboard</button>
+            <button type="submit" id="btnSimpanMaintenance" class="btn-success" style="display:none;">Simpan</button>
+          </div>
+        </section>
+      </form>
+    </section>
+  </main>
+  <!-- ============ SAFETY NET MODAL ============ -->
+  <div id="safetyNetModal" class="modal-overlay" style="display:none;" aria-hidden="true">
+    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="safetyNetModalLabel">
+      <div class="modal-header">
+        <h5 id="safetyNetModalLabel" class="modal-title">Peringatan Maintenance Komponen</h5>
+      </div>
+      <div class="modal-body">
+        <p>Komponen berikut diperkirakan sudah mendekati atau mencapai jadwal maintenance:</p>
+        <div class="expired-list-box">
+          <ul id="expiredPartsList"></ul>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btnTambahPart" class="btn-primary">Tambah</button>
+        <button type="button" id="btnCukupPart" class="btn-success">Cukup</button>
+      </div>
+    </div>
+  </div>
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/KeceAsetMaintenJs.js"></script>
+</body>
+</html>
