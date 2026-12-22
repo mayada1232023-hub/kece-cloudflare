@@ -1,0 +1,76 @@
+<!--
+FILE        : KeceAsetMaintenList.html
+REVISI      : REV Cloudflare 1.0
+TANGGAL REV : 22-12-2026
+JAM REV     : 17:15 WIB
+DESKRIPSI   : Konversi dari Rev1.0 (01-12-2026, PASS): partial GAS dijadikan halaman utuh; CSS tetap menyatu di file ini (dipindah ke head); include diganti script statis (api.js dan KeceAsetMaintenListJs.js).
+-->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KECE - Aset Mainten Kendaraan</title>
+<style>
+.mainten-list-container { width: 100%; max-width: 1100px; margin: 0 auto; padding: 20px; box-sizing: border-box; font-family: Arial, sans-serif; color: #243447; }
+.mainten-list-header { width: 100%; margin: 0 auto 22px; text-align: center; }
+.mainten-list-header h2 { margin: 0 0 7px; color: #1d5fa8; font-size: 20px; font-weight: 700; letter-spacing: .4px; }
+.mainten-list-header p { margin: 0; color: #77879a; font-size: 13px; }
+/* FILTER */
+.mainten-filter { width: 100%; max-width: 450px; margin: 0 auto 20px; display: flex; flex-direction: column; gap: 7px; }
+.mainten-filter label { font-size: 11px; font-weight: 700; letter-spacing: .5px; color: #77879a; }
+.mainten-filter select { width: 100%; box-sizing: border-box; border: 1px solid #dde5ee; border-radius: 9px; background: #fff; color: #243447; font-size: 13.5px; padding: 11px; outline: none; }
+.mainten-filter select:focus { border-color: #1d5fa8; box-shadow: 0 0 0 3px rgba(29, 95, 168, .10); }
+.mainten-filter select:disabled { background: #f3f5f7; color: #9aa6b2; cursor: not-allowed; }
+/* LIST */
+.mainten-list { width: 100%; display: flex; flex-direction: column; gap: 14px; }
+.mainten-card { width: 100%; box-sizing: border-box; padding: 18px; border: 1px solid #e1e8f0; border-radius: 12px; background: #fff; box-shadow: 0 2px 8px rgba(20, 45, 75, .05); }
+.mainten-card-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #edf1f5; }
+.mainten-card-title { margin: 0; color: #1d5fa8; font-size: 15px; font-weight: 700; }
+.mainten-card-body { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; }
+.mainten-field { min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.mainten-field label { color: #77879a; font-size: 11px; font-weight: 700; letter-spacing: .3px; }
+.mainten-field .field-value { color: #243447; font-size: 13px; overflow-wrap: anywhere; }
+.mainten-empty { width: 100%; box-sizing: border-box; padding: 28px 15px; text-align: center; color: #77879a; font-size: 13px; border: 1px dashed #d7e0e9; border-radius: 10px; background: #fafbfd; }
+.mainten-empty p { margin: 0; }
+/* DASHBOARD - POLA KECEANGGOTALIST */
+.anggota-dashboard { width: 100%; display: flex; justify-content: center; margin: 24px auto 0; }
+.anggota-dashboard button { min-width: 180px; padding: 11px 20px; border: 0; border-radius: 8px; background: #1d5fa8; color: #ffffff; font-size: 13px; font-weight: 600; cursor: pointer; }
+.anggota-dashboard button:hover { background: #174d89; }
+@media (max-width: 600px) {
+  .mainten-list-container { padding: 15px; }
+  .mainten-card { padding: 14px; }
+  .mainten-card-body { grid-template-columns: 1fr; gap: 11px; }
+  .mainten-list-header h2 { font-size: 17px; }
+}
+</style>
+</head>
+<body>
+<div class="mainten-list-container">
+  <!-- HEADER -->
+  <div class="mainten-list-header">
+    <h2>DAFTAR PERAWATAN KENDARAAN</h2>
+    <p>Data jadwal dan riwayat perawatan kendaraan keluarga</p>
+  </div>
+  <!-- FILTER TANGGAL AKHIR SERVICE -->
+  <div class="mainten-filter">
+    <label for="maintenFilterTglAkhir">PILIH TANGGAL AKHIR SERVICE</label>
+    <select id="maintenFilterTglAkhir">
+      <option value="">-- Pilih Tanggal Akhir Service --</option>
+    </select>
+  </div>
+  <!-- LIST -->
+  <div id="maintenList" class="mainten-list"></div>
+  <!-- EMPTY STATE -->
+  <div id="maintenEmpty" class="mainten-empty" style="display:none;">
+    <p>Belum ada data perawatan kendaraan.</p>
+  </div>
+  <!-- DASHBOARD -->
+  <div class="anggota-dashboard">
+    <button type="button" onclick="kembaliKeDashboard()">Dashboard</button>
+  </div>
+</div>
+<script src="/assets/js/api.js"></script>
+<script src="/assets/js/KeceAsetMaintenListJs.js"></script>
+</body>
+</html>
