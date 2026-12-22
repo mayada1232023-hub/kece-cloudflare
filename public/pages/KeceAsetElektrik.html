@@ -1,0 +1,104 @@
+<!--
+FILE        : KeceAsetElektrik.html
+REVISI      : REV Cloudflare 1.0
+TANGGAL REV : 22-12-2026
+JAM REV     : 14:35 WIB
+DESKRIPSI   : Konversi dari REV-1.2 (25-11-2026, PASS): include Apps Script diganti link CSS dan script statis (api.js); struktur form dipertahankan; CSS tetap terpisah.
+-->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KECE - Aset Elektrik / Elektronik</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="/assets/css/KeceAsetElektrikCss.css">
+</head>
+<body>
+<div class="container">
+  <!-- HEADER -->
+  <div class="header">
+    <h1><i class="bi bi-lightning-charge-fill text-warning"></i> KECE — Aset Elektrik / Elektronik</h1>
+    <p>Isi dengan benar data aset elektrik dan elektronik keluarga</p>
+  </div>
+  <!-- ALERT BOX -->
+  <div id="alertBox" class="alert alert-success" style="display:none;" role="alert"></div>
+  <!-- FORM INPUT ASET ELEKTRIK -->
+  <form id="formElektrik" onsubmit="handleFormSubmit(event)">
+    <!-- HIDDEN CONTEXT FIELDS -->
+    <input type="hidden" id="id_aset_elek" name="id_aset_elek" value="">
+    <input type="hidden" id="id_kel" value="">
+    <!-- SECTION A: IDENTITAS ASET -->
+    <div class="section">
+      <div class="section-title">A. Identitas Aset Elektrik / Elektronik</div>
+      <div class="form-group">
+        <label for="nama_aset_elek" class="required">Nama Aset Elektrik / Elektronik</label>
+        <select class="form-select" id="nama_aset_elek" name="nama_aset_elek" required>
+          <option value="">-- Pilih Aset --</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="tgl_beli" class="required">Tanggal Beli / Digunakan</label>
+        <input type="date" class="form-control" id="tgl_beli" name="tgl_beli" required onchange="hitungTglPerkiraan()">
+      </div>
+      <div class="form-group">
+        <label for="harga_beli">Harga Beli (Rp) <span class="required"></span></label>
+        <input type="number" id="harga_beli" name="harga_beli" min="0" step="1" required>
+      </div>
+    </div>
+    <!-- SECTION B: MASA PAKAI DAN PENGGANTIAN -->
+    <div class="section">
+      <div class="section-title">B. Masa Pakai dan Penggantian</div>
+      <div class="grid-3">
+        <div class="form-group">
+          <label for="standar_bln" class="required">Masa Garansi (Bulan)</label>
+          <input type="number" class="form-control" id="standar_bln" name="standar_bln" min="1" required oninput="hitungTglPerkiraan()">
+        </div>
+        <div class="form-group">
+          <label for="part_kritis" class="required">Part Kritis</label>
+          <select class="form-select" id="part_kritis" name="part_kritis" required>
+            <option value="">-- Pilih Part Kritis --</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="tgl_perkiraan">Tanggal Perkiraan Ganti</label>
+          <input type="date" class="form-control bg-light" id="tgl_perkiraan" name="tgl_perkiraan" readonly>
+          <div class="field-info">Dihitung otomatis oleh sistem.</div>
+        </div>
+      </div>
+    </div>
+    <!-- SECTION C: BIAYA DAN MAINTENANCE -->
+    <div class="section">
+      <div class="section-title">C. Biaya dan Maintenance</div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="estimasi_biaya" class="required">Estimasi Biaya (Rp)</label>
+          <input type="number" class="form-control" id="estimasi_biaya" name="estimasi_biaya" min="0" required placeholder="Contoh: 1500000">
+        </div>
+        <div class="form-group">
+          <label for="status_mainten">Status Maintenance</label>
+          <select class="form-select" id="status_mainten" name="status_mainten">
+            <option value="TERJADWAL" selected>Terjadwal</option>
+            <option value="SELESAI">Selesai</option>
+            <option value="DITUNDA">Ditunda</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="catatan">Catatan</label>
+        <textarea class="form-control" id="catatan" name="catatan" rows="3" placeholder="misal: Hadiah ulang tahun Naura, dll."></textarea>
+      </div>
+    </div>
+    <!-- ACTION BUTTONS -->
+    <div class="button-group">
+      <button type="submit" class="btn-submit" id="btnSave">Simpan</button>
+      <button type="button" class="btn-back" onclick="returnToDashboard()">Dashboard</button>
+    </div>
+  </form>
+</div>
+<!-- JAVASCRIPT -->
+<script src="/assets/js/api.js"></script>
+<script src="/assets/js/KeceAsetElektrikJs.js"></script>
+</body>
+</html>
