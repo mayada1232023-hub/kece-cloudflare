@@ -1,0 +1,478 @@
+/*
+FILE         : KeceAnggaranCss.html
+REV          : Rev 1.1
+TGL REV      : 11-11-2026
+JAM REV      : 16:10 WIB
+STATUS       : Revisi Tampilan Header, Value, dan Tombol
+*/
+
+:root {
+  --bg: #f4f7f5;
+  --card: #ffffff;
+  --text: #24332b;
+  --muted: #718078;
+  --line: #e4ebe6;
+  --accent: #2f7d5a;
+  --accent-soft: #e9f5ee;
+  --warning: #d98b28;
+  --danger: #c94b4b;
+  --shadow: 0 8px 24px rgba(35, 58, 45, 0.07);
+  --radius: 18px;
+}
+* { box-sizing: border-box;}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family:
+    Inter,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+}
+.page {
+  width: min(100%, 1100px);
+  margin: auto;
+  padding: 18px;
+}
+/* =========================
+   HEADER
+========================= */
+.page-header {
+  margin-bottom: 18px;
+  text-align: center;
+}
+.page-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: #1e3a8a;
+}
+.page-subtitle {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+/* =========================
+   SUMMARY
+========================= */
+.summary-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  margin-bottom: 16px;
+}
+.summary-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+}
+.summary-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .6px;
+}
+.summary-value {
+  margin-top: 4px;
+  font-size: 18px;
+  font-weight: 400;
+  color: var(--text);
+}
+.status-badge {
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.progress-area {
+  margin-top: 20px;
+}
+.progress-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  margin-bottom: 7px;
+}
+.progress-track {
+  height: 9px;
+  border-radius: 999px;
+  background: #edf1ee;
+  overflow: hidden;
+}
+.progress-fill {
+  width: 82%;
+  height: 100%;
+  background: var(--accent);
+  border-radius: inherit;
+}
+.summary-bottom {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 16px;
+}
+.summary-mini {
+  background: #f8faf8;
+  border-radius: 13px;
+  padding: 12px;
+}
+.summary-mini span {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+}
+.summary-mini strong {
+  display: block;
+  margin-top: 3px;
+  font-size: 16px;
+  font-weight: 400;
+}
+/* =========================
+   MONTH
+========================= */
+.month-box {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 15px;
+  box-shadow: var(--shadow);
+  margin-bottom: 18px;
+}
+.month-label {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 7px;
+}
+.month-select {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 12px;
+  padding: 12px;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 700;
+}
+/* =========================
+   SECTION
+========================= */
+.section-title {
+  margin: 24px 2px 12px;
+}
+.section-title h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.section-title p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+/* =========================
+   BUDGET GRID
+========================= */
+.budget-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+/* =========================
+   BUDGET CARD
+========================= */
+.budget-card {
+  background: var(--card);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  padding: 17px;
+  box-shadow: var(--shadow);
+  transition:
+    transform .15s ease,
+    box-shadow .15s ease;
+}
+.budget-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(35, 58, 45, .10);
+}
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+}
+.priority-number {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 900;
+}
+.priority-info {
+  min-width: 0;
+  flex: 1;
+}
+.priority-name {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.priority-pos {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.priority-percent {
+  font-size: 16px;
+  font-weight: 400;
+}
+/* =========================
+   INPUT
+========================= */
+.input-label {
+  display: block;
+  margin: 18px 0 6px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.money-input {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 13px;
+  background: #fbfcfb;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 800;
+  outline: none;
+  transition: border .15s ease, box-shadow .15s ease;
+}
+.money-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(47, 125, 90, .10);
+}
+/* =========================
+   CARD PROGRESS
+========================= */
+.card-progress {
+  margin-top: 13px;
+}
+.card-progress-head {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 11px;
+  margin-bottom: 5px;
+}
+.card-progress-track {
+  height: 6px;
+  background: #edf1ee;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.card-progress-fill {
+  height: 100%;
+  width: 30%;
+  background: var(--accent);
+  border-radius: inherit;
+}
+/* =========================
+   TOTAL
+========================= */
+.total-card {
+  margin-top: 18px;
+  background: var(--text);
+  color: #fff;
+  border-radius: var(--radius);
+  padding: 19px;
+}
+.total-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  align-items: center;
+}
+.total-label {
+  font-size: 12px;
+  opacity: .75;
+}
+.total-value {
+  margin-top: 4px;
+  font-size: 20px;
+  font-weight: 400;
+}
+.remaining {
+  text-align: right;
+}
+.remaining-value {
+  font-size: 16px;
+  font-weight: 400;
+}
+.remaining-label {
+  font-size: 11px;
+  opacity: .7;
+}
+.remaining-status {
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 400;
+}
+/* =========================
+   ALERT
+========================= */
+.budget-alert {
+  display: none;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fff0f0;
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 700;
+}
+/* =========================
+   BUTTON
+========================= */
+.btn-back {
+  background: #1e3a8a;
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 20px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.save-button {
+  background: #2f7d5a;
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 20px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-back:hover {
+  background: #172e6b;
+}
+.save-button:hover {
+  background: #246448;
+}
+/* =========================
+   MOBILE
+========================= */
+@media (max-width: 700px) {
+  .page {
+    padding: 12px;
+  }
+  .budget-grid {
+    grid-template-columns: 1fr;
+  }
+  .summary-card {
+    padding: 17px;
+  }
+  .budget-card {
+    padding: 16px;
+  }
+  .page-title {
+    font-size: 20px;
+  }
+  .summary-bottom {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 390px) {
+  .summary-top {
+    flex-direction: column;
+  }
+  .status-badge {
+    align-self: flex-start;
+  }
+  .total-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .remaining {
+    text-align: left;
+  }
+}
+
+/* =========================
+   REVISI UKURAN DAN KETEBALAN VALUE
+========================= */
+
+/* Value estimasi pendapatan - setara h4 */
+.summary-value {
+  font-size: 16px;
+  font-weight: 400;
+}
+
+/* Teks dropdown bulan dan impian */
+.month-select {
+  font-size: 13px;
+  font-weight: 400;
+}
+
+/* Angka nilai anggaran - setara p */
+.money-input {
+  font-size: 14px;
+  font-weight: 400;
+}
+
+/* Nama kategori anggaran */
+.priority-name {
+  font-size: 14px;
+  font-weight: 400;
+}
+
+/* Keterangan kategori */
+.priority-pos {
+  font-size: 12px;
+  font-weight: 400;
+}
+/* =========================
+   PETUNJUK PENGISIAN
+========================= */
+.guide-box {
+  background: #eff6ff;
+  border: 1px solid #dbeafe;
+  border-radius: 14px;
+  padding: 13px 16px;
+  margin-bottom: 16px;
+}
+.guide-title {
+  color: #1e3a8a;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.guide-content {
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px solid #dbeafe;
+}
+.guide-content p {
+  margin: 8px 0;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
