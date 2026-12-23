@@ -122,7 +122,7 @@ async function loadNamaTargetOptions() {
     onNamaTargetChange();
   } catch (error) {
     console.error("[KeceTarget] Gagal memuat nama impian:", error);
-    select.innerHTML = '<option value="">Gagal memuat opsi target</option>';
+    select.innerHTML = '<option value="">Gagal memuat opsi impian</option>';
   }
 }
 /*** Memastikan pilihan merupakan LAINNYA.*/
@@ -203,13 +203,11 @@ function calculateTargetPreview() {
     tgl_tercapai: tanggalTercapai ? formatTanggalIndonesia(tanggalTercapai) : ""
   };
 }
-/**
- * Menampilkan nilai terkumpul dan status berdasarkan input faktual user.
- */
+/*** Menampilkan nilai terkumpul dan status berdasarkan input faktual user.*/
 function renderFaktaTarget(nilaiTarget, sudahTerkumpul) {
   const statusEl = document.getElementById("preview_status_target");
   if (!statusEl) return;
-  if (nilaiTarget <= 0) statusEl.textContent = "Menunggu nilai target";
+  if (nilaiTarget <= 0) statusEl.textContent = "Menunggu nilai impian";
   else if (sudahTerkumpul >= nilaiTarget) statusEl.textContent = "BERHASIL";
   else statusEl.textContent = "BELUM TERCAPAI";
 }
@@ -267,8 +265,8 @@ async function handleTargetSubmit(event) {
     }
   } catch (error) {
     if (submitButton) { submitButton.disabled = false; submitButton.textContent = "Simpan"; }
-    console.error("[KeceTarget] Gagal menyimpan target:", error);
-    alert("Terjadi kesalahan saat menyimpan target. Silakan periksa kembali.");
+    console.error("[KeceTarget] Gagal menyimpan impian:", error);
+    alert("Terjadi kesalahan saat menyimpan impian. Silakan periksa kembali.");
   }
 }
 /*** Reset form dan preview.*/
