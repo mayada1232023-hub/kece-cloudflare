@@ -352,7 +352,7 @@ const KeceJurnalInJs = {
     if (!payload || this.state.saving) return;
     this.state.saving = true;
     const button = this.el.btnSimpanPemasukan;
-    if (button) { button.disabled = true; button.textContent = 'Sedang Proses menyimpan...'; }
+    if (button) { button.disabled = true; button.textContent = '...Sedang Proses menyimpan...'; }
     const selesai = () => {
       this.state.saving = false;
       if (button) button.textContent = 'Simpan';
