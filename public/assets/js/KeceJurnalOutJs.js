@@ -1,10 +1,10 @@
 /*
 FILE        : KeceJurnalOutJs.js
-REVISI      : REV Cloudflare 1.0
-TANGGAL REV : 19-12-2026
-JAM REV     : 23:59 WIB
-DESKRIPSI   : Konversi frontend KeceJurnalOut ke Cloudflare Workers: requestKeceJurnalOut memakai kecePanggil (api.js) ke /api/<aksi>; saldo via getKeceSaldoAktif, gate pencatat, konfirmasi duplikasi, dan payload REV-1.2 GAS (PASS) dipertahankan; id_kel dari input atau ?id=; navigasi Dashboard ke halaman statis.
-STATUS      : Konversi transport frontend; menunggu penambahan aksi Router, deploy Apps Script, dan pengujian.
+REVISI      : REV Cloudflare 1.1
+TANGGAL REV : 23-12-2026
+JAM REV     : 16:09 WIB
+DESKRIPSI   : Perbaikan SyntaxError di updatePreviewPengeluaran (selectedText: operator ?. terpotong baris, dikembalikan 1 baris seperti GAS PASS); selain itu sama dengan REV Cloudflare 1.0 (harga_item dipertahankan).
+STATUS      : Perbaikan syntax; menunggu deploy dan pengujian.
 */
 async function requestKeceJurnalOut(payload) { const { action, ...data } = payload; return kecePanggil(action, data); }
 const KeceJurnalOutJs = {
@@ -262,8 +262,7 @@ const KeceJurnalOutJs = {
   updatePreviewPengeluaran() {
     if (this.el.inputBiayaPengeluaran) 
       this.el.inputBiayaPengeluaran.value = this.hitungBiaya() ? this.hitungBiaya().toLocaleString('id-ID') : '';
-    const selectedText = element => element && element.value ? element.options[element.selectedIndex]?
-      .textContent || element.value : '-';
+    const selectedText = element => element && element.value ? element.options[element.selectedIndex]?.textContent || element.value : '-';
     const preview = {
       prevTanggalPengeluaran: this.el.inputTanggalPengeluaran?.value || '-',
       prevUntukSiapa: selectedText(this.el.selectUntukSiapa),
