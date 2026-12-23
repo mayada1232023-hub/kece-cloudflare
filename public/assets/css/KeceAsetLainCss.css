@@ -29,7 +29,7 @@ body { background-color: var(--bg-color); color: var(--text-main); padding: 20px
 @media (max-width: 480px) { .grid-2 { grid-template-columns: 1fr; } }
 label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: var(--text-main); }
 .field-info { font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; font-weight: normal; }
-input[type="text"], input[type="time"], input[type="number"], select, textarea { width: 100%; padding: 10px 12px; font-size: 0.9rem; border: 1px solid var(--border-color); border-radius: 6px; background-color: #ffffff; color: var(--text-main); transition: border-color 0.2s; }
+input[type="text"], input[type="time"], input[type="number"], input[type="date"], select, textarea { width: 100%; padding: 10px 12px; font-size: 0.9rem; border: 1px solid var(--border-color); border-radius: 6px; background-color: #ffffff; color: var(--text-main); transition: border-color 0.2s; }
 input[readonly] { background-color: #f1f5f9; color: var(--text-muted); cursor: not-allowed; }
 input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent-color); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15); }
 textarea { resize: vertical; min-height: 70px; }
