@@ -107,7 +107,7 @@ async function loadNamaTargetOptions() {
   if (!select) return;
   select.innerHTML = '<option value="">-- Memuat Opsi Impian... --</option>';
   try {
-    const options = await requestKeceTarget({action:"getMasterDropdownOptions",kategori:"NAMA_TARGET"});
+    const options = await requestKeceTarget({action:"getDropdown",kategori:"NAMA_TARGET"});
     targetNamaOptions = Array.isArray(options) ? options : [];
     select.innerHTML = '<option value="">-- Pilih Nama Impian --</option>';
     targetNamaOptions.forEach(function (item) {
