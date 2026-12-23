@@ -1,10 +1,10 @@
 <!--
 FILE        : KeceJurnalOut.html
-REV         : REV Cloudflare 1.0
-TGL REV     : 19-12-2026
-JAM REV     : 23:59 WIB
-DESKRIPSI   : Konversi HTML ke Cloudflare; include KeceJurnalInCss diganti link CSS bersama; api.js sebelum KeceJurnalOutJs.js; id_kel dibaca JS dari input atau ?id=; struktur REV-1.1 dipertahankan; disimpan sebagai public/pages/KeceJurnalOut.html.
-STATUS      : Konversi HTML; menunggu pengujian
+REV         : REV Cloudflare 1.1
+TGL REV     : 23-12-2026
+JAM REV     : 15:46 WIB
+DESKRIPSI   : Perbaikan struktur HTML blok preview (tambah div preview-row Biaya Pengeluaran, penutup section preview-card); selain itu sama dengan REV Cloudflare 1.0.
+STATUS      : Perbaikan struktur HTML; menunggu pengujian
 -->
 <!DOCTYPE html>
 <html lang="id">
@@ -140,6 +140,7 @@ STATUS      : Konversi HTML; menunggu pengujian
 <span class="preview-key">Harga Item:</span>
 <span id="prevHargaItem" class="preview-value">Rp 0</span>
 </div>
+<div class="preview-row">
 <span class="preview-key">Biaya Pengeluaran:</span>
 <span id="prevBiayaPengeluaran" class="preview-value">Rp 0</span>
 </div>
@@ -151,9 +152,9 @@ STATUS      : Konversi HTML; menunggu pengujian
 <span class="preview-key">Pencatat</span>
 <span id="prevPencatatPengeluaran" class="preview-value">-</span>
 </div>
+</section>
 <button type="button" id="btnSimpanPengeluaran" class="btn-">Simpan</button>
 <button type="button" onclick="returnToDashboard()">Dashboard</button>
-</section>
 </section>
 </main>
 <!-- ============ MODAL KONFIRMASI ANTI DUPLIKASI ============ -->
