@@ -1,10 +1,10 @@
 /*
 FILE        : KeceTargetJs.js
-REVISI      : REV Cloudflare 1.0
+REVISI      : REV Cloudflare 1.1
 TANGGAL REV : 23-12-2026
-JAM REV     : 22:05 WIB
+JAM REV     : 22:55 WIB
 DESKRIPSI   : Konversi frontend KeceTarget ke Cloudflare Workers: requestKeceTarget memakai kecePanggil (api.js) ke /api/<aksi>; anti duplikasi, preview, dan flow REV-2.3 GAS (PASS) dipertahankan; id_kel dari ?id=; navigasi Dashboard ke halaman statis.
-STATUS      : Konversi transport frontend; menunggu penambahan aksi Router, deploy Apps Script, dan pengujian.
+STATUS      : menunggu deploy Apps Script, dan pengujian.
 */
 async function requestKeceTarget(payload) { const { action, ...data } = payload; return kecePanggil(action, data); }
 let targetIdKel = "";
@@ -18,7 +18,7 @@ function getTargetDuplicateKey() {
   const namaTargetCustom = document.getElementById("nama_target_custom")?.value.trim() || "";
   const tglMulai = document.getElementById("tgl_mulai")?.value || "";
   const isCustom = isNamaTargetCustom(namaTargetSelect);
-  const namaTarget = isCustom ? namaTargetCustom : namaTargetSelect;
+  const namaTarget = isCustom ? namaTargetCustom : getNamaTargetLabel();
   const anggota = targetAnggotaOptions.find(function (item) { return String(item.id_anggota || item.id || "") === String(idAnggota); });
   const atasNama = anggota ? (anggota.nama || anggota.atas_nama || "") : "";
   return { atas_nama: atasNama, nama_target: namaTarget, tgl_mulai: tglMulai };
@@ -111,10 +111,10 @@ async function loadNamaTargetOptions() {
     targetNamaOptions = Array.isArray(options) ? options : [];
     select.innerHTML = '<option value="">-- Pilih Nama Impian --</option>';
     targetNamaOptions.forEach(function (item) {
-      const label = typeof item === "string" ? item : (item.label || item.value || "");
+      const label = typeof item === "string" ? item : (item.label || item.value || ""); const kode = typeof item === "string" ? item : (item.kode || item.code || label);
       if (!label) return;
       const option = document.createElement("option");
-      option.value = label;
+      option.value = kode; option.dataset.label = label;
       option.textContent = label;
       select.appendChild(option);
     });
@@ -128,8 +128,10 @@ async function loadNamaTargetOptions() {
 /*** Memastikan pilihan merupakan LAINNYA.*/
 function isNamaTargetCustom(value) {
   const normalized = String(value || "").trim().toLowerCase().replace(/\s+/g, "_");
-  return ["target_lain", "lainnya", "lainnya_"].includes(normalized);
+  return normalized === "target_lain" || normalized.includes("lainnya");
 }
+function getNamaTargetLabel() { 
+const s = document.getElementById("nama_target"); const o = s && s.selectedOptions[0]; return o ? (o.dataset.label || o.value) : ""; }
 /*** Menampilkan input nama target custom.*/
 function onNamaTargetChange() {
   const select = document.getElementById("nama_target");
@@ -239,7 +241,7 @@ async function handleTargetSubmit(event) {
   if (!tglMulai || jangkaWaktu <= 0) { alert("Tanggal mulai dan jangka waktu harus valid."); return; }
   if (isTargetCheckPending || !isTargetCheckPassed) { alert("Pengecekan duplikasi target belum selesai."); return; }
   const anggota = targetAnggotaOptions.find(function (item) { return String(item.id_anggota || item.id || "") === String(idAnggota); });
-  const namaTargetFinal = isCustom ? namaTargetCustom : namaTargetSelect;
+  const namaTargetFinal = isCustom ? namaTargetCustom : getNamaTargetLabel();
   const preview = calculateTargetPreview();
   const payload = {
     id_kel: targetIdKel,
