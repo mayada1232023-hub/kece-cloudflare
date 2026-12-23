@@ -1,8 +1,8 @@
 /*
 FILE        : KeceTargetJs.js
 REVISI      : REV Cloudflare 1.0
-TANGGAL REV : 19-12-2026
-JAM REV     : 23:05 WIB
+TANGGAL REV : 23-12-2026
+JAM REV     : 22:05 WIB
 DESKRIPSI   : Konversi frontend KeceTarget ke Cloudflare Workers: requestKeceTarget memakai kecePanggil (api.js) ke /api/<aksi>; anti duplikasi, preview, dan flow REV-2.3 GAS (PASS) dipertahankan; id_kel dari ?id=; navigasi Dashboard ke halaman statis.
 STATUS      : Konversi transport frontend; menunggu penambahan aksi Router, deploy Apps Script, dan pengujian.
 */
@@ -255,12 +255,12 @@ async function handleTargetSubmit(event) {
     satuan_waktu: satuanWaktu,
     nilai_per_hari: preview.nilai_per_hari
   };
-  if (submitButton) { submitButton.disabled = true; submitButton.textContent = "Sedang proses menyimpan..."; }
+  if (submitButton) { submitButton.disabled = true; submitButton.textContent = "...Sedang proses menyimpan..."; }
   try {
     const result = await requestKeceTarget({action:"saveKeceTarget",payload:payload});
     if (submitButton) { submitButton.disabled = false; submitButton.textContent = "Simpan"; }
     if (result && result.success) {
-      alert("Target berhasil disimpan.\nID Target: " + (result.id_target || "-")); resetTargetForm();
+    alert("Target berhasil disimpan.\nID Target: " + (result.id_target || "-")); resetTargetForm(); hideTargetSubmitShowDashboard();
     } else {
       alert("Target belum berhasil disimpan: " + ((result && result.message) || "Respons backend tidak valid."));
     }
