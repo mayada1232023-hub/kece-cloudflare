@@ -432,7 +432,7 @@ const KeceAsetMaintenJs = {
   async simpanMaintenance(payload) {
     const button = this.el.btnSimpanMaintenance;
     this.state.saving = true;
-    if (button) { button.disabled = true; button.textContent = 'Menyimpan...'; }
+    if (button) { button.disabled = true; button.textContent = '...Sedang proses menyimpan...'; }
     try {
       const response = await kecePanggil('simpanMaintenanceKendaraan', { payload: payload });
       this.state.saving = false;
