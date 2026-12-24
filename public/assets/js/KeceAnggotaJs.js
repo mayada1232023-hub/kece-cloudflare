@@ -1,9 +1,9 @@
 /*
 FILE        : KeceAnggotaJs.js
-REVISI      : REV Cloudflare 1.0
-TANGGAL REV : 20-12-2026
-JAM REV     : 09:10 WIB
-DESKRIPSI   : Konversi frontend KeceAnggota ke Cloudflare Workers: requestKeceAnggota memakai kecePanggil (api.js) ke /api/<aksi>; dropdown label, flow status keluarga, anti-duplikasi, dan penyimpanan dari Rev1.5 GAS dipertahankan; id_kel dari ?id=; teks petunjuk URL disesuaikan.
+REVISI      : REV Cloudflare 1.1
+TANGGAL REV : 24-12-2026
+JAM REV     : 16:10 WIB
+DESKRIPSI   : Input data custom
 STATUS      : Konversi transport frontend; routing Router.gs sudah ada; menunggu deploy Apps Script dan pengujian.
 */
 async function requestKeceAnggota(payload) { const { action, ...data } = payload; return kecePanggil(action, data); }
@@ -21,7 +21,7 @@ function sanitizePhoneInput(el) {
 function normalizeLabel(value) { return String(value || "").trim().toLowerCase().replace(/\s+/g, "_"); }
 function isLainnya(value) {
     const normalized = normalizeLabel(value);
-    return normalized === "lainnya" || normalized === "lainnya_" || normalized === "target_lain";
+    return normalized === "lainnya" || normalized === "lainnya_";
 }
 function getSelectedLabel(selectEl) {
     if (!selectEl || !selectEl.selectedOptions || !selectEl.selectedOptions[0]) return "";
@@ -35,8 +35,9 @@ async function loadDropdown(kategori, targetSelectId) {
         select.innerHTML = '<option value="">-- Pilih --</option>';
         if (data && data.length > 0) {
             data.forEach(function (item) {
+                const kode = String(item && typeof item === "object" ? item.kode || "" : item || "").trim(); const label = String(item && typeof item === "object" ? item.label || item.kode || "" : item || "").trim(); if (!kode) return;
                 const opt = document.createElement("option");
-                opt.value = item.label; opt.textContent = item.label; select.appendChild(opt);
+                opt.value = kode; opt.dataset.label = label; opt.textContent = label; select.appendChild(opt);
             });
         } else { select.innerHTML = '<option value="">-- Data Tidak Tersedia --</option>'; }
         dropdownsLoadedCount++; checkReadyAndApplyFlow();
