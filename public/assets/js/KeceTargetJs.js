@@ -32,7 +32,7 @@ async function handleTargetDuplicateCheck() {
   if (seq !== targetCheckSeq) return;
   isTargetCheckPending = false;
     if (exists === true) {
-      isTargetCheckPassed = false; alert("Impian dengan Atas Nama, Nama Target, dan Tanggal Mulai ini sudah ada."); hideTargetSubmitShowDashboard();
+      isTargetCheckPassed = false; alert("Impian ini sudah ada."); hideTargetSubmitShowDashboard();
     } else if (exists === false) {
       isTargetCheckPassed = true;
     } else {
