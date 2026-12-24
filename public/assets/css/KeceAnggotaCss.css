@@ -43,6 +43,11 @@ input:focus, select:focus { border-color: #3498db; outline: none; }
   border-radius: 14px;
   box-shadow: 0 3px 12px rgba(22, 74, 127, 0.08);
 }
+/* PETUNJUK PENGISIAN (acuan: KeceAsetLainCss.css) */
+.guide-box { background: #eff6ff; border: 1px solid #dbeafe; border-radius: 14px; padding: 13px 16px; margin-bottom: 16px; }
+.guide-title { color: #1e3a8a; font-size: 14px; font-weight: 700; cursor: pointer; }
+.guide-content { margin-top: 12px; padding-top: 8px; border-top: 1px solid #dbeafe; }
+.guide-content p { margin: 8px 0; color: var(--text); font-size: 13px; line-height: 1.5; }
 /* TABLET */
 @media screen and (max-width: 768px) {
   body { padding: 12px; }
