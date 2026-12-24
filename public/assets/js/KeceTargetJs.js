@@ -1,10 +1,9 @@
 /*
 FILE        : KeceTargetJs.js
-REVISI      : REV Cloudflare 1.3
-TANGGAL REV : 23-12-2026
-JAM REV     : 23:55 WIB
-DESKRIPSI   : Konversi frontend KeceTarget ke Cloudflare Workers: requestKeceTarget memakai kecePanggil (api.js) ke /api/<aksi>; anti duplikasi, preview, dan flow REV-2.3 GAS (PASS) dipertahankan; id_kel dari ?id=; navigasi Dashboard ke halaman statis.
-STATUS      : menunggu deploy Apps Script, dan pengujian.
+REVISI      : REV Cloudflare 1.4
+TANGGAL REV : 24-12-2026
+JAM REV     : 00:01 WIB
+DESKRIPSI   : Anti duplikasi: pengecekan terbaru selalu menang (targetCheckSeq), tidak lagi dilewati saat pending.
 */
 async function requestKeceTarget(payload) { const { action, ...data } = payload; return kecePanggil(action, data); }
 let targetIdKel = "";
@@ -12,6 +11,7 @@ let targetAnggotaOptions = [];
 let targetNamaOptions = [];
 let isTargetCheckPassed = false;
 let isTargetCheckPending = false;
+let targetCheckSeq = 0;
 function getTargetDuplicateKey() {
   const idAnggota = document.getElementById("id_anggota")?.value || "";
   const namaTargetSelect = document.getElementById("nama_target")?.value || "";
@@ -24,14 +24,13 @@ function getTargetDuplicateKey() {
   return { atas_nama: atasNama, nama_target: namaTarget, tgl_mulai: tglMulai };
 }
 async function handleTargetDuplicateCheck() {
-  const key = getTargetDuplicateKey();
-  if (!key.atas_nama || !key.nama_target || !key.tgl_mulai) { isTargetCheckPassed = false; return; }
-  if (isTargetCheckPending) return;
-  isTargetCheckPassed = false;
-  isTargetCheckPending = true;
+  const key = getTargetDuplicateKey(); const seq = ++targetCheckSeq;
+  if (!key.atas_nama || !key.nama_target || !key.tgl_mulai) { isTargetCheckPassed = false; isTargetCheckPending = false; return; }
+  isTargetCheckPassed = false;  isTargetCheckPending = true;
   try {
-    const exists = await requestKeceTarget({action:"isKeceTargetExists",atas_nama:key.atas_nama,nama_target:key.nama_target,tgl_mulai:key.tgl_mulai});
-    isTargetCheckPending = false;
+  const exists = await requestKeceTarget({action:"isKeceTargetExists",atas_nama:key.atas_nama,nama_target:key.nama_target,tgl_mulai:key.tgl_mulai});
+  if (seq !== targetCheckSeq) return;
+  isTargetCheckPending = false;
     if (exists === true) {
       isTargetCheckPassed = false; alert("Impian dengan Atas Nama, Nama Target, dan Tanggal Mulai ini sudah ada."); hideTargetSubmitShowDashboard();
     } else if (exists === false) {
@@ -40,6 +39,7 @@ async function handleTargetDuplicateCheck() {
       isTargetCheckPassed = false; alert("Hasil pengecekan target tidak valid.");
     }
   } catch (error) {
+    if (seq !== targetCheckSeq) return; 
     isTargetCheckPending = false;
     isTargetCheckPassed = false; alert("Pengecekan target gagal: " + (error.message || error));
   }
