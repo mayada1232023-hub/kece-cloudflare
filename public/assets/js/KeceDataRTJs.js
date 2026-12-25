@@ -239,10 +239,7 @@ function returnToDashboard() {
 // ============================================================
 // ERROR HANDLER
 // ============================================================
-function handleError(err) {
-  alert("Error: " + (err.message || err));
-}
-====
+function handleError(err) { alert("Error: " + (err.message || err));}
 /*
 FILE        : KeceDokJs.js
 REVISI      : REV Cloudflare 1.0
