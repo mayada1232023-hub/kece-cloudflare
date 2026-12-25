@@ -60,7 +60,7 @@ function isLainnyaValue(value) {
   const val = String(value || '').trim().toLowerCase();
   return val === 'lainnya' || val === 'lainnya_';
 }
-function getSelectKode(select) { const o = select && select.selectedOptions[0]; return o ? (o.dataset.kode || o.value) : ''; } 
+function getSelectKode(select) { const o = select && select.selectedOptions[0]; return o ? (o.dataset.kode || o.value) : ''; }
 // ============================================================
 // SUMBER_HASIL_01 — LAINNYA
 // ============================================================
