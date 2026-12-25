@@ -209,7 +209,7 @@ async function saveKeceDataRT() {
 // ============================================================
 // SAVE RESPONSE
 // ============================================================
-function (response) {
+function onSaveSuccess(response) {
   const btnSimpan = document.querySelector('button[onclick="saveKeceDataRT()"]');
   if (response && response.success) {
     alert("Proses simpan berhasil");
