@@ -45,7 +45,7 @@ function populateSelectOptions(elemId, options) {
   if (!selectElem || !Array.isArray(options)) return;
   const placeholder = selectElem.options[0] ? selectElem.options[0].outerHTML : '';
   selectElem.innerHTML = placeholder;
-  options.forEach(opt => {
+  const labelOf = o => String(o && o.label !== undefined ? o.label : (Array.isArray(o) ? (o[1] \|\| o[0]) : o)); options.slice().sort((a, b) => labelOf(a).localeCompare(labelOf(b), 'id', { numeric: true, sensitivity: 'base' })).forEach(opt => {
     const optionElem = document.createElement('option');
     const label = opt && opt.label !== undefined ? opt.label : (Array.isArray(opt) ? (opt[1] || opt[0]) : opt);
     optionElem.value = label; optionElem.dataset.kode = String(opt && opt.kode !== undefined ? opt.kode : (Array.isArray(opt) ? opt[0] : opt)).trim();
@@ -219,7 +219,8 @@ function onSaveSuccess(response) {
     if (elIdKel) elIdKel.value = currentIdKel;
     onSumberHasil01Change();
     onSumberHasil02Change();
-    if (btnSimpan) btnSimpan.style.display = 'none';
+    if (btnSimpan) { btnSimpan.style.display = 'none'; btnSimpan.disabled = true; }
+    const btnDashboard = document.querySelector('button[onclick="returnToDashboard()"]'); if (btnDashboard) { btnDashboard.disabled = false; btnDashboard.style.display = ''; }
     const successContainer = document.getElementById('saveSuccessContainer');
     if (successContainer) successContainer.style.display = 'none';
   } else {
