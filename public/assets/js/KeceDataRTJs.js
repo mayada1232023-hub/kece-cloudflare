@@ -48,7 +48,7 @@ function populateSelectOptions(elemId, options) {
   options.forEach(opt => {
     const optionElem = document.createElement('option');
     const label = opt && opt.label !== undefined ? opt.label : (Array.isArray(opt) ? (opt[1] || opt[0]) : opt);
-    optionElem.value = label;
+    optionElem.value = label; optionElem.dataset.kode = String(opt && opt.kode !== undefined ? opt.kode : (Array.isArray(opt) ? opt[0] : opt)).trim();
     optionElem.textContent = label;
     selectElem.appendChild(optionElem);
   });
@@ -60,6 +60,7 @@ function isLainnyaValue(value) {
   const val = String(value || '').trim().toLowerCase();
   return val === 'lainnya' || val === 'lainnya_';
 }
+function getSelectKode(select) { const o = select && select.selectedOptions[0]; return o ? (o.dataset.kode \\\|\\\| o.value) : ''; } 
 // ============================================================
 // SUMBER_HASIL_01 — LAINNYA
 // ============================================================
@@ -68,7 +69,7 @@ function onSumberHasil01Change() {
   const container = document.getElementById('container_sumber_hasil_01_lain');
   const inputCustom = document.getElementById('sumber_hasil_01_custom');
   if (!select || !container || !inputCustom) return;
-  if (isLainnyaValue(select.value)) {
+  if (isLainnyaValue(getSelectKode(select))) { 
     container.style.display = 'block';
     inputCustom.setAttribute('required', 'required');
     inputCustom.focus();
@@ -104,7 +105,7 @@ async function handleSumberHasil01Change() {
     const exists = await requestKeceDataRT({action:'isKeceDataRTExists',idKel:idKel});
     isDataRTCheckPending = false;
     select.disabled = false;
-    if (exists === true) { alert("Data ini sudah diisi, silakan klik Dasboard"); lockFormDataRT(); }
+    if (exists === true) { alert("Data keluarga ini sudah diisi, klik Dasboard"); lockFormDataRT(); }
     else if (exists === false) { isDataRTCheckPassed = true; }
     else { alert("Hasil pengecekan data RT tidak valid."); }
   } catch (err) {
@@ -122,7 +123,7 @@ function onSumberHasil02Change() {
   const container = document.getElementById('container_sumber_hasil_02_lain');
   const inputCustom = document.getElementById('sumber_hasil_02_custom');
   if (!select || !container || !inputCustom) return;
-  if (isLainnyaValue(select.value)) {
+  if (isLainnyaValue(getSelectKode(select))) { 
     container.style.display = 'block';
     inputCustom.setAttribute('required', 'required');
     inputCustom.focus();
@@ -156,31 +157,31 @@ async function saveKeceDataRT() {
   const selectedSumberHasil01 = document.getElementById('sumber_hasil_01').value.trim();
   const customSumberHasil01Input = document.getElementById('sumber_hasil_01_custom');
   const customSumberHasil01 = customSumberHasil01Input ? customSumberHasil01Input.value.trim() : '';
-  const isSumberHasil01Lainnya = isLainnyaValue(selectedSumberHasil01);
+  const isSumberHasil01Lainnya = isLainnyaValue(getSelectKode(document.getElementById('sumber_hasil_01')));
   // ----------------------------------------------------------
   // SUMBER_HASIL_02
   // ----------------------------------------------------------
   const selectedSumberHasil02 = document.getElementById('sumber_hasil_02').value.trim();
   const customSumberHasil02Input = document.getElementById('sumber_hasil_02_custom');
   const customSumberHasil02 = customSumberHasil02Input ? customSumberHasil02Input.value.trim() : '';
-  const isSumberHasil02Lainnya = isLainnyaValue(selectedSumberHasil02);
+  const isSumberHasil02Lainnya = isLainnyaValue(getSelectKode(document.getElementById('sumber_hasil_02')));
   // ----------------------------------------------------------
   // VALIDASI
   // ----------------------------------------------------------
-  if (isSumberHasil01Lainnya && !customSumberHasil01) { alert("Silakan masukkan nama pemasukan utama baru."); if (customSumberHasil01Input) customSumberHasil01Input.focus(); return; }
-  if (isSumberHasil02Lainnya && !customSumberHasil02) { alert("Silakan masukkan nama sumber hasil tambahan baru."); if (customSumberHasil02Input) customSumberHasil02Input.focus(); return; }
+  if (isSumberHasil01Lainnya && !customSumberHasil01) { alert("Ketik Pemasukan utama barumu."); if (customSumberHasil01Input) customSumberHasil01Input.focus(); return; }
+  if (isSumberHasil02Lainnya && !customSumberHasil02) { alert("Ketik Pemasukan tambahan barumu."); if (customSumberHasil02Input) customSumberHasil02Input.focus(); return; }
   // ----------------------------------------------------------
   // PAYLOAD
   // ----------------------------------------------------------
   const formData = {
     id_kel: idKel,
     // PEMASUKAN UTAMA
-    sumber_hasil_01: selectedSumberHasil01,
+    sumber_hasil_01: isSumberHasil01Lainnya ? customSumberHasil01 : selectedSumberHasil01,
     sumber_hasil_01_custom: isSumberHasil01Lainnya ? customSumberHasil01 : "",
     periode_hasil_01: document.getElementById('periode_hasil_01').value,
     perkiraan_hasil_01: parseAmount(document.getElementById('perkiraan_hasil_01').value),
     // PEMASUKAN TAMBAHAN
-    sumber_hasil_02: selectedSumberHasil02,
+    sumber_hasil_02: isSumberHasil02Lainnya ? customSumberHasil02 : selectedSumberHasil02,
     sumber_hasil_02_custom: isSumberHasil02Lainnya ? customSumberHasil02 : "",
     perkiraan_hasil_02: parseAmount(document.getElementById('perkiraan_hasil_02').value),
     periode_hasil_02: document.getElementById('periode_hasil_02').value,
