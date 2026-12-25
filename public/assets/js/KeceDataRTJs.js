@@ -1,10 +1,10 @@
 /*
 FILE        : KeceDataRTJs.js
-REVISI      : REV Cloudflare 1.0
-TANGGAL REV : 20-12-2026
-JAM REV     : 08:25 WIB
-DESKRIPSI   : Konversi frontend KeceDataRT ke Cloudflare Workers: requestKeceDataRT memakai kecePanggil (api.js) ke /api/<aksi>; dropdown label, anti-duplikasi, dan flow REV-1.6 GAS dipertahankan; id_kel dari ?id=; navigasi Dashboard ke halaman statis.
-STATUS      : Konversi transport frontend; routing Router.gs sudah ada; menunggu deploy Apps Script dan pengujian.
+REVISI      : REV Cloudflare 1.2
+TANGGAL REV : 25-12-2026
+JAM REV     : 10:13 WIB
+DESKRIPSI   : Revisi fungsi data custom
+STATUS      : Pengujian.
 */
 async function requestKeceDataRT(payload) { const { action, ...data } = payload; return kecePanggil(action, data); }
 let currentIdKel = "";
@@ -60,7 +60,7 @@ function isLainnyaValue(value) {
   const val = String(value || '').trim().toLowerCase();
   return val === 'lainnya' || val === 'lainnya_';
 }
-function getSelectKode(select) { const o = select && select.selectedOptions[0]; return o ? (o.dataset.kode \\\|\\\| o.value) : ''; } 
+function getSelectKode(select) { const o = select && select.selectedOptions[0]; return o ? (o.dataset.kode || o.value) : ''; } 
 // ============================================================
 // SUMBER_HASIL_01 — LAINNYA
 // ============================================================
