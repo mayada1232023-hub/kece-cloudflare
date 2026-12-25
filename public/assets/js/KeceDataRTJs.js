@@ -138,7 +138,7 @@ function onSumberHasil02Change() {
 // ============================================================
 async function saveKeceDataRT() {
   const form = document.querySelector('form');
-  if (form && !form.reportValidity()) return;
+  if (form && !form.reportValidity()) { alert("Lengkapi isian yang wajib diisi."); return; }
   const elIdKel = document.getElementById('id_kel');
   const idKel = elIdKel ? elIdKel.value : "";
   if (!idKel) { alert("ID Keluarga tidak ditemukan."); return; }
