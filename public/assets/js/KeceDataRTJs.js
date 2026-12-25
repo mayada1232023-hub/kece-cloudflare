@@ -45,7 +45,7 @@ function populateSelectOptions(elemId, options) {
   if (!selectElem || !Array.isArray(options)) return;
   const placeholder = selectElem.options[0] ? selectElem.options[0].outerHTML : '';
   selectElem.innerHTML = placeholder;
-  const labelOf = o => String(o && o.label !== undefined ? o.label : (Array.isArray(o) ? (o[1] \|\| o[0]) : o)); options.slice().sort((a, b) => labelOf(a).localeCompare(labelOf(b), 'id', { numeric: true, sensitivity: 'base' })).forEach(opt => {
+  const labelOf = o => String(o && o.label !== undefined ? o.label : (Array.isArray(o) ? (o[1] || o[0]) : o)); options.slice().sort((a, b) => labelOf(a).localeCompare(labelOf(b), 'id', { numeric: true, sensitivity: 'base' })).forEach(opt => {
     const optionElem = document.createElement('option');
     const label = opt && opt.label !== undefined ? opt.label : (Array.isArray(opt) ? (opt[1] || opt[0]) : opt);
     optionElem.value = label; optionElem.dataset.kode = String(opt && opt.kode !== undefined ? opt.kode : (Array.isArray(opt) ? opt[0] : opt)).trim();
@@ -209,7 +209,7 @@ async function saveKeceDataRT() {
 // ============================================================
 // SAVE RESPONSE
 // ============================================================
-function onSaveSuccess(response) {
+function (response) {
   const btnSimpan = document.querySelector('button[onclick="saveKeceDataRT()"]');
   if (response && response.success) {
     alert("Proses simpan berhasil");
