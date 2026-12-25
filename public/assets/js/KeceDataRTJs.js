@@ -176,12 +176,12 @@ async function saveKeceDataRT() {
   const formData = {
     id_kel: idKel,
     // PEMASUKAN UTAMA
-    sumber_hasil_01: isSumberHasil01Lainnya ? customSumberHasil01 : selectedSumberHasil01,
+    sumber_hasil_01: isSumberHasil01Lainnya ? getSelectKode(document.getElementById('sumber_hasil_01')) : selectedSumberHasil01,
     sumber_hasil_01_custom: isSumberHasil01Lainnya ? customSumberHasil01 : "",
     periode_hasil_01: document.getElementById('periode_hasil_01').value,
     perkiraan_hasil_01: parseAmount(document.getElementById('perkiraan_hasil_01').value),
     // PEMASUKAN TAMBAHAN
-    sumber_hasil_02: isSumberHasil02Lainnya ? customSumberHasil02 : selectedSumberHasil02,
+    sumber_hasil_02: isSumberHasil02Lainnya ? getSelectKode(document.getElementById('sumber_hasil_02')) : selectedSumberHasil02,
     sumber_hasil_02_custom: isSumberHasil02Lainnya ? customSumberHasil02 : "",
     perkiraan_hasil_02: parseAmount(document.getElementById('perkiraan_hasil_02').value),
     periode_hasil_02: document.getElementById('periode_hasil_02').value,
