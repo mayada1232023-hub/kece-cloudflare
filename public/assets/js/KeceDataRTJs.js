@@ -1,10 +1,10 @@
 /*
 FILE        : KeceDataRTJs.js
-REVISI      : REV Cloudflare 1.0
-TANGGAL REV : 20-12-2026
-JAM REV     : 08:25 WIB
-DESKRIPSI   : Konversi frontend KeceDataRT ke Cloudflare Workers: requestKeceDataRT memakai kecePanggil (api.js) ke /api/<aksi>; dropdown label, anti-duplikasi, dan flow REV-1.6 GAS dipertahankan; id_kel dari ?id=; navigasi Dashboard ke halaman statis.
-STATUS      : Konversi transport frontend; routing Router.gs sudah ada; menunggu deploy Apps Script dan pengujian.
+REVISI      : REV Cloudflare 1.5
+TANGGAL REV : 25-12-2026
+JAM REV     : 16:25 WIB
+DESKRIPSI   : Tampilan opsi dropdown dari master berurutan asceding
+STATUS      : Pengujian.
 */
 async function requestKeceDataRT(payload) { const { action, ...data } = payload; return kecePanggil(action, data); }
 let currentIdKel = "";
@@ -43,6 +43,7 @@ function loadMasterDropdowns() {
 function populateSelectOptions(elemId, options) {
   const selectElem = document.getElementById(elemId);
   if (!selectElem || !Array.isArray(options)) return;
+  if (elemId.indexOf('sumber_hasil') === 0) { const getL = o => String(o && o.label !== undefined ? o.label : (Array.isArray(o) ? (o[1] || o[0]) : o)).trim(); const isL = o => isLainnyaValue(o && o.kode !== undefined ? o.kode : (Array.isArray(o) ? o[0] : o)); options = options.slice().sort((a, b) => (isL(a) - isL(b)) || getL(a).localeCompare(getL(b), 'id')); }
   const placeholder = selectElem.options[0] ? selectElem.options[0].outerHTML : '';
   selectElem.innerHTML = placeholder;
   options.forEach(opt => {
