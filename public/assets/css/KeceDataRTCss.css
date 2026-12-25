@@ -1,8 +1,8 @@
 /*
-FILE    : KeceDataRTCss.html
-REV     : Rev 1.5
-TGL REV : 20-09-2026
-JAM REV : 00:15 WIB
+FILE    : KeceDataRTCss.css
+REV     : Rev Cloudflare 1.1
+TGL REV : 25-12-2026
+JAM REV : 17:15 WIB
 DESKRIPSI: PASS
 */
 :root {
@@ -161,37 +161,15 @@ DESKRIPSI: PASS
     gap: 12px;
     margin-top: 20px;
 }
-     /* =========================
-   PETUNJUK PENGISIAN
-========================= */
- .guide-box {
-  margin: 16px 16px;
-  width: calc(100% - 32px);
-  box-sizing: border-box;
-  background: #eff6ff;
-  border: 1px solid #dbeafe;
-  border-radius: 14px;
-  padding: 13px 16px;
-  margin-bottom: 16px;
-}
-.guide-title {
-  display: block;
-  color: #1e3a8a;
-  font-size: 14px;
-  font-weight: 400;
-  cursor: pointer;
-}
-.guide-content {
-  margin-top: 12px;
-  padding-top: 8px;
-  border-top: 1px solid #dbeafe;
-}
-.guide-content p {
-  margin: 8px 0;
-  color: var(--text);
-  font-size: 13px;
-  line-height: 1.5;
-}
+/* PETUNJUK PENGISIAN */
+.guide-box { width: 100%; margin: 0 0 20px 0; padding: 12px 16px; background: var(--primary-light); border: 1px solid #dbeafe; border-left: 4px solid var(--accent-color); border-radius: 10px; box-shadow: var(--shadow-sm); }
+.guide-title { display: list-item; list-style-position: inside; color: var(--primary-color); font-size: 14px; font-weight: 600; cursor: pointer; }
+.guide-title:hover { color: var(--accent-color); }
+.guide-content { margin-top: 12px; padding-top: 8px; border-top: 1px solid #dbeafe; max-height: 320px; overflow-y: auto; }
+.guide-content p { margin: 4px 0; color: var(--text-main); font-size: 13px; line-height: 1.55; }
+.guide-content p:has(> strong) { margin-top: 12px; color: var(--primary-color); }
+.guide-content p:not(:has(> strong)) { padding-left: 12px; }
+.guide-content p:first-child { margin-top: 0; }
 @media (max-width: 480px) {
     .button-group { flex-direction: column; align-items: center; }
     .button-group button { max-width: 100%; }
