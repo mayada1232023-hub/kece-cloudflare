@@ -246,25 +246,14 @@ background-color:#15803d;
 opacity:0.6;
 cursor:not-allowed;
 }
-.preview-card button[onclick="returnToDashboard()"] {
-display:block;
-width:100%;
-max-width:240px;
-min-height:44px;
-margin:10px auto 0;
-padding:10px 20px;
-background-color:#2563eb;
-color:#ffffff;
-font-size:0.95rem;
-font-weight:600;
-border:none;
-border-radius:6px;
-cursor:pointer;
-transition:background-color 0.2s;
-}
+button[onclick="returnToDashboard()"] { display:block; width:100%; max-width:240px; min-height:44px; margin:18px auto 0; padding:10px 20px; background-color:#2563eb; color:#ffffff; font-size:0.95rem; font-weight:600; border:none; border-radius:6px; cursor:pointer; transition:background-color 0.2s; }
+button[onclick="returnToDashboard()"]:hover { background-color:#1d4ed8; }
 .preview-card button[onclick="returnToDashboard()"]:hover {
 background-color:#1d4ed8;
 }
+#btnEntryUtama, #btnEntryTambahan { flex:1 1 200px; min-height:44px; padding:10px 16px; background-color:#ffffff; color:var(--primary-color); font-size:0.9rem; font-weight:600; border:2px solid var(--primary-color); border-radius:6px; cursor:pointer; transition:background-color 0.2s, color 0.2s; }
+#btnEntryUtama:hover, #btnEntryTambahan:hover { background-color:var(--primary-light); }
+#btnEntryUtama.active, #btnEntryTambahan.active { background-color:var(--primary-color); color:#ffffff; }
 #statusPemeriksaanPeriode {
 margin:8px 0 14px;
 line-height:1.5;
