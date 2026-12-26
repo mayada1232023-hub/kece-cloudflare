@@ -50,7 +50,7 @@ function populateNamaLembagaDropdown(list) {
   const select = document.getElementById("nama_lembaga");
   if (!select) return;
   select.innerHTML = '<option value="">-- Pilih Lembaga --</option>';
-  const data = Array.isArray(list) ? list : [];
+  const data = (Array.isArray(list) ? list.slice() : []).sort(function (a, b) { const ca = /_CUSTOM$/i.test(String(a.kode || "").trim()), cb = /_CUSTOM$/i.test(String(b.kode || "").trim()); return (ca - cb) || String(a.nama_lembaga || a.kode || "").localeCompare(String(b.nama_lembaga || b.kode || ""), "id"); });
   data.forEach(function (item) {
     const kode = String(item.kode || "").trim();
     if (!kode) return;
@@ -87,9 +87,13 @@ function isWilayahBaru(value) {
   const nilai = String(value || "").trim().toUpperCase();
   return nilai === "WILAYAH BARU" || nilai === "NAMA WILAYAH BARU";
 }
+function sortWilayahData(data) { 
+  return data.slice().sort(function (a, b) { 
+    const la = String(a.label || "").trim(), lb = String(b.label || "").trim(); 
+    return (isWilayahBaru(la) - isWilayahBaru(lb)) || la.localeCompare(lb, "id"); }); }
 function appendWilayahOptions(select, data) {
   if (!select || !Array.isArray(data)) return;
-  data.forEach(function (item) {
+  sortWilayahData(data).forEach(function (item) {
     const label = String(item.label || "").trim();
     if (!label) return;
     const opt = document.createElement("option");
@@ -102,7 +106,8 @@ async function appendWilayahBaruOption(select, level, parentKode) {
   try {
     const item = await requestKeceLembaga({action:"getWilayah",mode:"baru",level:level,parentKode:parentKode});
     if (!item) return;
-    const exists = Array.from(select.options).some(function (opt) { return isWilayahBaru(opt.value) || isWilayahBaru(opt.textContent); });
+    const exists = Array.from(select.options).some(function (opt) { 
+      return isWilayahBaru(opt.value) || isWilayahBaru(opt.textContent); });
     if (exists) return;
     const opt = document.createElement("option");
     opt.value = item.label || "WILAYAH BARU";
@@ -112,7 +117,8 @@ async function appendWilayahBaruOption(select, level, parentKode) {
 }
 function appendLocalWilayahBaruOption(select) {
   if (!select) return;
-  const exists = Array.from(select.options).some(function (opt) { return isWilayahBaru(opt.value) || isWilayahBaru(opt.textContent); });
+  const exists = Array.from(select.options).some(function (opt) { 
+    return isWilayahBaru(opt.value) || isWilayahBaru(opt.textContent); });
   if (exists) return;
   const opt = document.createElement("option");
   opt.value = "WILAYAH BARU";
@@ -199,7 +205,7 @@ async function loadProvinsi() {
     const data = await requestKeceLembaga({action:"getWilayah",mode:"options",level:"PROVINSI"});
     provSelect.innerHTML = '<option value="">-- Pilih Provinsi --</option>';
     if (data && data.length > 0) {
-      data.forEach(function (item) {
+      sortWilayahData(data).forEach(function (item) {
         const opt = document.createElement("option");
         opt.value = item.kode_wilayah;
         opt.textContent = item.label;
