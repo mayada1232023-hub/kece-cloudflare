@@ -176,7 +176,7 @@ const KeceJurnalInJs = {
       const section = item === 'UTAMA' ? this.el.formPemasukanUtama : this.el.formPemasukanTambahan;
       const button = item === 'UTAMA' ? this.el.btnEntryUtama : this.el.btnEntryTambahan;
       if (item === jenis) { this.showSection(section); } else { this.hideSection(section); this.kosongkanEntry(item); }
-      if (button) button.style.fontWeight = item === jenis ? 'bold' : '';
+      if (button) button.classList.toggle('active', item === jenis);
     });
     if (jenis) { this.showSection(this.el.areaEntryPemasukan); } else { this.hideSection(this.el.areaEntryPemasukan); }
     this.updatePreviewPemasukan();
