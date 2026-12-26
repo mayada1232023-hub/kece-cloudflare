@@ -1,9 +1,9 @@
 /*
 FILE        : KeceAsetElektrikJs.js
-REVISI      : REV Cloudflare 1.0
-TANGGAL REV : 22-12-2026
+REVISI      : REV Cloudflare 1.1
+TANGGAL REV : 26-12-2026
 JAM REV     : 14:20 WIB
-DESKRIPSI   : Konversi dari KeceAsetElektrikJs.html (Rev1.2, 25-11-2026, PASS): hapus tag script dan google.script; id_kel dari URL/sessionStorage; google.script.run diganti kecePanggil (api.js); kembali ke /pages/KeceDashboardUser.html; flow cek duplikasi dan Simpan dipertahankan.
+DESKRIPSI   : Asceding opsi dropdown
 BACKEND     : getDropdown, isAsetElektrikDuplikat, saveAsetElektrik melalui Worker (proxy).
 */
 let currentIdKel = '';
