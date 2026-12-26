@@ -68,6 +68,15 @@ select:disabled { border-color: #e0e5e9; color: #9aa5af; background: #f4f6f8; cu
 #btnSubmit:hover { background: #219150; transform: translateY(-1px); box-shadow: 0 5px 14px rgba(39, 174, 96, 0.22); }
 #returnToLogin { background: #2980b9; }
 #returnToLogin:hover { background: #216a9b; transform: translateY(-1px); box-shadow: 0 5px 14px rgba(41, 128, 185, 0.22); }
+/* PETUNJUK PENGISIAN */
+.guide-box { width: 100%; margin: 0 0 22px; padding: 12px 16px; background: #f0f8fd; border: 1px solid #cfe6f5; border-left: 4px solid #2980b9; border-radius: 10px; box-shadow: 0 1px 3px rgba(44, 62, 80, 0.08); }
+.guide-title { display: list-item; list-style-position: inside; color: #2980b9; font-size: 14px; font-weight: 700; cursor: pointer; }
+.guide-title:hover { color: #216a9b; }
+.guide-content { margin-top: 12px; padding-top: 8px; border-top: 1px solid #cfe6f5; max-height: 320px; overflow-y: auto; }
+.guide-content p { margin: 4px 0; color: #2c3e50; font-size: 13px; line-height: 1.55; }
+.guide-content p:has(> strong) { margin-top: 12px; color: #2980b9; }
+.guide-content p:not(:has(> strong)) { padding-left: 12px; }
+.guide-content p:first-child { margin-top: 0; }
 /* RESPONSIVE */
 @media (max-width: 640px) {
   body { padding: 16px 10px; }
