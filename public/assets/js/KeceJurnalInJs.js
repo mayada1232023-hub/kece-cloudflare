@@ -1,12 +1,12 @@
 /*
 FILE        : KeceJurnalInJs.js
-REVISI      : REV Cloudflare 1.0
-TANGGAL REV : 19-12-2026
-JAM REV     : 23:45 WIB
-DESKRIPSI   : Konversi frontend KeceJurnalIn ke Cloudflare Workers: requestKeceJurnalIn memakai kecePanggil (api.js) ke /api/<aksi>; pemeriksaan periode, anti-duplikasi, satu form, satu tanggal transaksi, dan satu tombol Simpan dari REV-1.3 GAS dipertahankan; id_kel dari input atau ?id=; navigasi Dashboard ke halaman statis.
+REVISI      : REV Cloudflare 1.2
+TANGGAL REV : 26-12-2026
+JAM REV     : 16:11 WIB
+DESKRIPSI   : Flow baru pilih entry: pilihEntry, tampilkanEntry, kosongkanEntry; form Utama/Tambahan tampil sesuai tombol yang dipilih; form lain dikosongkan; resetAccessState mengembalikan tampilan awal. Payload dan pemeriksaan periode tidak diubah.
 KONTRAK     : cekAksesPemasukan(idKel, tglJurnalIn)
               simpanJurnalPemasukan(payload) - satu jenis per payload.
-STATUS      : Konversi transport frontend; menunggu penambahan aksi Router, deploy Apps Script, dan pengujian.
+STATUS      : Menunggu deploy dan pengujian.
 */
 async function requestKeceJurnalIn(payload) { const { action, ...data } = payload; return kecePanggil(action, data); }
 const KeceJurnalInJs = {
@@ -36,7 +36,7 @@ const KeceJurnalInJs = {
       'selectSumberUtama', 'sumberCustomUtamaContainer', 'inputSumberCustomUtama', 'inputNominalUtama',
       'selectSumberLain', 'sumberCustomLainContainer', 'inputSumberCustomLain', 'inputNominalLain', 'inputKet',
       'prevTanggalPemasukan', 'prevSumberUtama', 'prevNominalUtama', 'prevSumberLain', 'prevNominalLain',
-      'prevPencatatPemasukan', 'btnSimpanPemasukan'
+      'prevPencatatPemasukan', 'btnSimpanPemasukan''btnEntryUtama', 'btnEntryTambahan', 'areaEntryPemasukan'
     ];
     this.el = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
   },
@@ -77,6 +77,8 @@ const KeceJurnalInJs = {
       element.addEventListener('change', () => { this.updatePreviewPemasukan(); });
     });
     if (this.el.btnSimpanPemasukan) { this.el.btnSimpanPemasukan.addEventListener('click', () => { this.handleSubmitPemasukan(); }); }
+    if (this.el.btnEntryUtama) { this.el.btnEntryUtama.addEventListener('click', () => { this.pilihEntry('UTAMA'); }); }
+    if (this.el.btnEntryTambahan) { this.el.btnEntryTambahan.addEventListener('click', () => { this.pilihEntry('TAMBAHAN'); }); }
   },
   checkAccessWhenReady() {
     if (!this.state.entryOleh) { this.setStatusPemeriksaan('Pilih anggota keluarga yang melakukan pencatatan.'); return; }
@@ -98,6 +100,7 @@ const KeceJurnalInJs = {
     this.setTypeAccess('UTAMA', false);
     this.setTypeAccess('TAMBAHAN', false);
     this.updateSaveButton();
+    this.tampilkanEntry('');
   },
   async cekAksesPemasukan() {
     if (this.state.checking || this.state.saving) return;
@@ -160,6 +163,34 @@ const KeceJurnalInJs = {
     if (!button) return;
     const adaAkses = this.state.aksesUtama || this.state.aksesTambahan;
     button.disabled = this.state.checking || this.state.saving || !this.state.periodChecked || !adaAkses;
+  },
+    pilihEntry(jenis) {
+    if (!this.state.entryOleh) { alert('Pilih anggota keluarga pencatat terlebih dahulu.'); this.el.selectEntryOleh?.focus(); return; }
+    if (!this.state.periodChecked) { alert('Periksa periode pemasukan terlebih dahulu.'); return; }
+    const akses = jenis === 'UTAMA' ? this.state.aksesUtama : this.state.aksesTambahan;
+    if (!akses) { alert(jenis === 'UTAMA' ? 'Pemasukan Utama tidak dapat dicatat pada periode ini.' : 'Pemasukan Tambahan tidak dapat dicatat pada periode ini.'); return; }
+    this.tampilkanEntry(jenis);
+  },
+  tampilkanEntry(jenis) {
+    ['UTAMA', 'TAMBAHAN'].forEach(item => {
+      const section = item === 'UTAMA' ? this.el.formPemasukanUtama : this.el.formPemasukanTambahan;
+      const button = item === 'UTAMA' ? this.el.btnEntryUtama : this.el.btnEntryTambahan;
+      if (item === jenis) { this.showSection(section); } else { this.hideSection(section); this.kosongkanEntry(item); }
+      if (button) button.style.fontWeight = item === jenis ? 'bold' : '';
+    });
+    if (jenis) { this.showSection(this.el.areaEntryPemasukan); } else { this.hideSection(this.el.areaEntryPemasukan); }
+    this.updatePreviewPemasukan();
+  },
+  kosongkanEntry(jenis) {
+    const utama = jenis === 'UTAMA';
+    const select = utama ? this.el.selectSumberUtama : this.el.selectSumberLain;
+    const custom = utama ? this.el.inputSumberCustomUtama : this.el.inputSumberCustomLain;
+    const nominal = utama ? this.el.inputNominalUtama : this.el.inputNominalLain;
+    const container = utama ? this.el.sumberCustomUtamaContainer : this.el.sumberCustomLainContainer;
+    if (select) select.value = '';
+    [custom, nominal].forEach(element => { if (element) element.value = ''; });
+    if (custom) custom.required = false;
+    this.hideSection(container);
   },
   async loadSaldoTersedia() {
     const element = this.el.saldoValue;
