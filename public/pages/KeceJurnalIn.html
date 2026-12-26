@@ -57,12 +57,14 @@ STATUS      : Konversi HTML; menunggu pengujian
 <div class="field">
 <label class="field-label" for="selectSumberUtama">Sumber Pemasukan Utama dari</label>
 <select id="selectSumberUtama" class="field-select">
-<option value="">-- Pilih Sumber Utama --</option>
+<option value="">-- Pilih Pemasukan Utama --</option>
 </select>
 </div>
+<!-- Custom Input Trigger SUMBER_HASIL_01 -->
 <div id="sumberCustomUtamaContainer" class="field" style="display:none;">
-<label class="field-label" for="inputSumberCustomUtama">Isi Sumber Utama yang lain</label>
-<input type="text" id="inputSumberCustomUtama" class="field-input" placeholder="Ketik sumber Utama yang lain" autocomplete="off">
+<label class="field-label" for="inputSumberCustomUtama" style="color: #0d6efd; font-weight: bold;">Ketik Pemasukan Utama mu</label>
+<input type="text" id="inputSumberCustomUtama" class="field-input" placeholder="Contoh: Honor Mengajar, Usaha Warung" autocomplete="off">
+<small style="display:block; margin-top:4px; color:#6c757d;">* Ketik dengan ejaan yang benar. Wajib diisi jika memilih opsi paling bawah pada list.</small>
 </div>
 <div class="field">
 <label class="field-label" for="inputNominalUtama">Nilai Pemasukan Utama</label>
@@ -80,12 +82,14 @@ STATUS      : Konversi HTML; menunggu pengujian
 <div class="field">
 <label class="field-label" for="selectSumberLain">Sumber Pemasukan Tambahan dari:</label>
 <select id="selectSumberLain" class="field-select">
-<option value="">-- Pilih Sumber tambahan --</option>
+<option value="">-- Pilih Pemasukan tambahan --</option>
 </select>
 </div>
+<!-- Custom Input Trigger SUMBER_HASIL_02 -->
 <div id="sumberCustomLainContainer" class="field" style="display:none;">
-<label class="field-label" for="inputSumberCustomLain">Nama Sumber Tambahan yang lain</label>
-<input type="text" id="inputSumberCustomLain" class="field-input" placeholder="Ketik sumber pemasukan yang lain" autocomplete="off">
+<label class="field-label" for="inputSumberCustomLain" style="color: #0d6efd; font-weight: bold;">Ketik Nama Pemasukan Tambahanmu</label>
+<input type="text" id="inputSumberCustomLain" class="field-input" placeholder="Contoh: Hasil Jualan Online, Sewa Kontrakan" autocomplete="off">
+<small style="display:block; margin-top:4px; color:#6c757d;">* Ketik dengan ejaan yang benar.</small>
 </div>
 <div class="field">
 <label class="field-label" for="inputNominalLain">Nilai Pemasukan Tambahan</label>
