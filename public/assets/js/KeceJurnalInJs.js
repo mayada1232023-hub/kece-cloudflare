@@ -36,7 +36,7 @@ const KeceJurnalInJs = {
       'selectSumberUtama', 'sumberCustomUtamaContainer', 'inputSumberCustomUtama', 'inputNominalUtama',
       'selectSumberLain', 'sumberCustomLainContainer', 'inputSumberCustomLain', 'inputNominalLain', 'inputKet',
       'prevTanggalPemasukan', 'prevSumberUtama', 'prevNominalUtama', 'prevSumberLain', 'prevNominalLain',
-      'prevPencatatPemasukan', 'btnSimpanPemasukan''btnEntryUtama', 'btnEntryTambahan', 'areaEntryPemasukan'
+      'prevPencatatPemasukan', 'btnSimpanPemasukan','btnEntryUtama', 'btnEntryTambahan', 'areaEntryPemasukan'
     ];
     this.el = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
   },
