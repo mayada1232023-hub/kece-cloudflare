@@ -214,7 +214,10 @@ const KeceJurnalInJs = {
     if (!select) return;
     let html = `<option value="">${this.escapeHtml(placeholder)}</option>`;
     if (Array.isArray(options)) {
-      options.forEach(item => {
+      options.slice().sort((a, b) => { 
+        const getK = o => String(o && typeof o === 'object' ? o.kode || o.value || '' : o || '').trim(); 
+        const getL = o => String(o && typeof o === 'object' ? o.label || o.nama || o.kode || '' : o || '').trim(); 
+        return (this.isLainnyaValue(getK(a)) - this.isLainnyaValue(getK(b))) || getL(a).localeCompare(getL(b), 'id'); }).forEach(item => {
         const kode = String(item && typeof item === 'object' ? item.kode || item.value || '' : item || '').trim();
         const label = String(item && typeof item === 'object' ? item.label || item.nama || item.kode || '' : item || '').trim();
         if (!kode) return;
