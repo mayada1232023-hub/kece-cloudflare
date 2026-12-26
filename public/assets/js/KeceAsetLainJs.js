@@ -1,9 +1,9 @@
 /*
 FILE        : KeceAsetLainJs.js
-REVISI      : REV Cloudflare 1.0
-TANGGAL REV : 22-12-2026
+REVISI      : REV Cloudflare 1.1
+TANGGAL REV : 26-12-2026
 JAM REV     : 14:50 WIB
-DESKRIPSI   : Konversi dari KeceAsetLainJs.html (Rev4.1, 26-11-2026): hapus tag script dan google.script; id_kel dari URL/sessionStorage; google.script.run diganti kecePanggil (api.js); perbaikan bug namaAsetFinal.value (string) pada cekDuplikasiAsetLain dan deklarasi asetLainNamaBaruDisimpan; kembali ke /pages/KeceDashboardUser.html.
+DESKRIPSI   : Asceding opsi dropdown
 BACKEND     : getDropdown, getAnggotaByIdKel, isKeceAsetLainDuplicate, simpanDataAsetLain melalui Worker (proxy).
 */
 let asetLainDuplicateFound = false;
@@ -55,7 +55,10 @@ function populateNamaAsetOptions(options) {
     select.innerHTML = '<option value="">-- Data Nama Aset Tidak Valid --</option>';
     console.error("Data dropdown ASET_LAIN tidak valid."); return;
   }
-  options.forEach(function(item) {
+  options.slice().sort(function(a, b) { 
+    const la = !!(a && a.kode === "LAINNYA"), lb = !!(b && b.kode === "LAINNYA"); 
+       return (la - lb) || String(a && a.label || "").trim().localeCompare(String(b && b.label || "").trim(), "id"); 
+       }).forEach(function(item) {
     if (!item || !item.label) return;
     const option = document.createElement("option");
     option.value = String(item.label).trim();
