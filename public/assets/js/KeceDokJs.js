@@ -1,11 +1,11 @@
 /*
 FILE        : KeceDokJs.js
-REVISI      : REV Cloudflare 1.0
-TANGGAL REV : 21-12-2026
-JAM REV     : 08:40 WIB
-DESKRIPSI   : Konversi frontend KeceDok ke Cloudflare Workers: requestKeceDok memakai kecePanggil (api.js) ke /api/<aksi>; id_kel dari ?id= ke input hidden; dropdown, deteksi LAINNYA, cek duplikasi, dan simpan dari REV-1.1 GAS dipertahankan; navigasi Dashboard ke halaman statis.
+REVISI      : REV Cloudflare 1.1
+TANGGAL REV : 26-12-2026
+JAM REV     : 15:06 WIB
+DESKRIPSI   : Dropdown nama_dok diurutkan ascending berdasarkan label (LAINNYA di paling bawah), pola KeceLembaga/KeceAsetElektrik/KeceAsetLain; flow lainnya tidak diubah.
 BACKEND     : getInitialDokumenData(idKel), cekDuplikasiDokumen(idKel, namaDok, atasNama), saveDokumenTransaction(payload)
-STATUS      : Konversi transport frontend; routing Router.gs sudah ada; menunggu deploy Apps Script dan pengujian.
+STATUS      : Menunggu deploy dan pengujian.
 */
 async function requestKeceDok(payload) { const { action, ...data } = payload; return kecePanggil(action, data); }
 // State Cache Global
@@ -37,7 +37,9 @@ function populateNamaDokDropdown(list) {
   const select = document.getElementById('nama_dok');
   select.innerHTML = '<option value="">-- Pilih Jenis Dokumen --</option>';
   if (list && list.length > 0) {
-    list.forEach(function(item) {
+    list.slice().sort(function(a, b) { 
+      const la = a.kode === 'LAINNYA', lb = b.kode === 'LAINNYA'; 
+      return (la - lb) || String(a.label || '').trim().localeCompare(String(b.label || '').trim(), 'id'); }).forEach(function(item) {
       const opt = document.createElement('option');
       opt.value = item.kode;
       opt.textContent = item.label;
