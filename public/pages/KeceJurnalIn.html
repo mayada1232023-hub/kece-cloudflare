@@ -49,8 +49,16 @@ STATUS      : Konversi HTML; menunggu pengujian
 <label class="field-label" for="inputTanggalPemasukan">Tanggal</label>
 <input type="date" id="inputTanggalPemasukan" class="field-input">
 </div>
+<!-- PILIH JENIS ENTRY -->
+<div class="field">
+<label class="field-label">Pilih Entry:</label>
+<div style="display:flex; gap:8px; flex-wrap:wrap;">
+<button type="button" id="btnEntryUtama">Entry Pemasukan Utama</button>
+<button type="button" id="btnEntryTambahan">Entry Pemasukan Tambahan</button>
+</div>
+</div>
 <!-- ============ PEMASUKAN UTAMA ============ -->
-<section id="formPemasukanUtama" class="form-card">
+<section id="formPemasukanUtama" class="form-card" style="display:none;">
 <div class="form-card-header">
 <h4 class="form-title">Pemasukan Utama</h4>
 </div>
@@ -75,7 +83,7 @@ STATUS      : Konversi HTML; menunggu pengujian
 </div>
 </section>
 <!-- ============ PEMASUKAN TAMBAHAN ============ -->
-<section id="formPemasukanTambahan" class="form-card">
+<section id="formPemasukanTambahan" class="form-card" style="display:none;">
 <div class="form-card-header">
 <h4 class="form-title">Pemasukan Tambahan</h4>
 </div>
@@ -99,6 +107,7 @@ STATUS      : Konversi HTML; menunggu pengujian
 </div>
 </div>
 </section>
+<div id="areaEntryPemasukan" style="display:none;">
 <!-- KETERANGAN -->
 <div class="field">
 <label class="field-label" for="inputKet">Keterangan</label>
@@ -132,9 +141,10 @@ STATUS      : Konversi HTML; menunggu pengujian
 <span id="prevPencatatPemasukan" class="preview-value">-</span>
 </div>
 <button type="button" id="btnSimpanPemasukan" class="btn-">Simpan</button>
+  </div>
 <button type="button" onclick="returnToDashboard()">Dashboard</button>
 </section>
-</section>
+  
 </main>
 <script src="/assets/js/api.js"></script>
 <script src="/assets/js/KeceJurnalInJs.js"></script>
