@@ -76,32 +76,32 @@ function siapkanFieldTambahanAsetElek_() {
     parent.insertAdjacentElement('afterend', container);
   }
 }
+function sortOpsiDropdown(options) { 
+  const getK = o => String(o && typeof o === 'object' ? o.kode || o[2] || '' : o || '').trim(); 
+  const getL = o => String(o && typeof o === 'object' ? o.label || o.kode || o[3] || o[2] || '' : o || '').trim(); 
+  const isL = o => ['LAINNYA','LAINNYA_'].includes(getK(o).toUpperCase()); 
+  return options.slice().sort((a, b) => (isL(a) - isL(b)) || getL(a).localeCompare(getL(b), 'id')); 
+}
 async function loadDropdownOptions(kategori, elementId, defaultText) {
   const selectEl = document.getElementById(elementId);
   if (!selectEl) return;
-  selectEl.disabled = true;
-  selectEl.innerHTML = '<option value="">Memuat data...</option>';
+  selectEl.disabled = true; selectEl.innerHTML = '<option value="">Memuat data...</option>';
   try {
     const options = await kecePanggil('getDropdown', { kategori: kategori });
     selectEl.innerHTML = `<option value="">${defaultText}</option>`;
     if (Array.isArray(options) && options.length) {
-      options.forEach(function(item) {
+      sortOpsiDropdown(options).forEach(function(item) {
         const kode = String(item && typeof item === 'object' ? item.kode || item[2] || '' : item || '').trim();
         const label = String(item && typeof item === 'object' ? item.label || item.kode || item[3] || item[2] || '' : item || '').trim();
         if (!label) return;
         const opt = document.createElement('option');
-        opt.value = ['LAINNYA','LAINNYA_'].includes(kode.toUpperCase()) ? kode : label;
-        opt.textContent = label;
-        opt.dataset.kode = kode;
+        opt.value = ['LAINNYA','LAINNYA_'].includes(kode.toUpperCase()) ? kode : label; opt.textContent = label; opt.dataset.kode = kode;
         selectEl.appendChild(opt);
       });
-    } else {
-      selectEl.innerHTML = `<option value="">-- Data ${kategori} Kosong --</option>`;
-    }
+    } else { selectEl.innerHTML = `<option value="">-- Data ${kategori} Kosong --</option>`; }
     selectEl.disabled = false;
   } catch (err) {
-    selectEl.innerHTML = '<option value="">-- Gagal Memuat --</option>';
-    selectEl.disabled = false;
+    selectEl.innerHTML = '<option value="">-- Gagal Memuat --</option>';  selectEl.disabled = false;
     console.error(`Gagal memuat dropdown ${kategori}:`, err);
   }
 }
@@ -158,22 +158,16 @@ async function handleFormSubmit(e) {
   try {
     cek = await kecePanggil('isAsetElektrikDuplikat', { id_kel: formData.id_kel, namaAsetFinal: namaAsetFinal, tgl_beli: formData.tgl_beli, harga_beli: formData.harga_beli });
   } catch (error) {
-    btnSave.disabled = false;
-    btnSave.textContent = 'Simpan';
-    showAlert('Gagal memeriksa duplikasi: ' + (error && error.message ? error.message : error));
-    return;
+    btnSave.disabled = false; btnSave.textContent = 'Simpan';
+    showAlert('Gagal memeriksa duplikasi: ' + (error && error.message ? error.message : error)); return;
   }
   if (cek === true || (cek && cek.isDuplicate === true)) {
-    btnSave.disabled = false;
-    btnSave.textContent = 'Simpan';
-    showAlert('Data aset elektrik sudah terdaftar.');
-    return;
+    btnSave.disabled = false; btnSave.textContent = 'Simpan';
+    showAlert('Data aset elektrik sudah terdaftar.'); return;
   }
   if (cek !== false && (!cek || cek.success !== true)) {
-    btnSave.disabled = false;
-    btnSave.textContent = 'Simpan';
-    showAlert(cek && cek.message ? cek.message : 'Gagal memeriksa duplikasi data.');
-    return;
+    btnSave.disabled = false; btnSave.textContent = 'Simpan';
+    showAlert(cek && cek.message ? cek.message : 'Gagal memeriksa duplikasi data.'); return;
   }
   try {
     const res = await kecePanggil('saveAsetElektrik', { formData: formData });
@@ -181,8 +175,7 @@ async function handleFormSubmit(e) {
       showAlert('Proses Simpan berhasil.');
       btnSave.style.display = 'none';
     } else {
-      btnSave.disabled = false;
-      btnSave.textContent = 'Simpan';
+      btnSave.disabled = false; btnSave.textContent = 'Simpan';
       showAlert(res && res.message ? res.message : 'Proses Simpan gagal.');
     }
   } catch (error) {
@@ -194,9 +187,7 @@ async function handleFormSubmit(e) {
 function showAlert(msg, type = 'success') {
   const box = document.getElementById('alertBox');
   if (!box) return;
-  box.className = `alert alert-${type}`;
-  box.textContent = msg;
-  box.style.display = 'block';
+  box.className = `alert alert-${type}`; box.textContent = msg; box.style.display = 'block';
   setTimeout(() => { box.style.display = 'none'; }, 4000);
 }
 function returnToDashboard() {
