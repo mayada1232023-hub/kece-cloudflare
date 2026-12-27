@@ -73,8 +73,7 @@ const KeceAsetMaintenJs = {
     if (!select) return;
     if (!jenisKend) {
       select.innerHTML = '<option value="">-- Pilih Jenis Kendaraan Dahulu --</option>';
-      select.disabled = true;
-      return;
+      select.disabled = true; return;
     }
     this.loadDropdown(select, 'getMasterPartsKendOptions', { idKel: this.state.idKel, jenisKend: jenisKend }, '-- Pilih Spare Part / Layanan --', 'parts');
   },
@@ -87,8 +86,7 @@ const KeceAsetMaintenJs = {
       if (!response || response.success !== true) {
         select.innerHTML = `<option value="">-- Gagal memuat data --</option>`;
         select.disabled = false;
-        this.handleError(new Error(response?.message || `Gagal memuat dropdown ${type}.`));
-        return;
+        this.handleError(new Error(response?.message || `Gagal memuat dropdown ${type}.`)); return;
       }
       this.populateDropdown(select, response.options, placeholder, type);
     } catch (err) {
@@ -114,8 +112,7 @@ const KeceAsetMaintenJs = {
       if (!value || !label) return;
       html += `<option value="${this.escapeHtml(value)}">${this.escapeHtml(label)}</option>`;
     });
-    select.innerHTML = html;
-    select.disabled = false;
+    select.innerHTML = html; select.disabled = false;
   },
   async loadNamaAskend() {
     const select = this.el.selectNamaAskend;
@@ -134,8 +131,7 @@ const KeceAsetMaintenJs = {
       if (!response || response.success !== true) {
         select.innerHTML = `<option value="">-- Gagal memuat kendaraan --</option>`;
         select.disabled = false;
-        this.handleError(new Error(response?.message || 'Gagal memuat nama kendaraan.'));
-        return;
+        this.handleError(new Error(response?.message || 'Gagal memuat nama kendaraan.')); return;
       }
       this.populateNamaAskend(response.options);
     } catch (err) {
@@ -155,8 +151,7 @@ const KeceAsetMaintenJs = {
       if (!idAskend || !namaAskend) return;
       html += `<option value="${this.escapeHtml(idAskend)}">${this.escapeHtml(namaAskend)}</option>`;
     });
-    select.innerHTML = html;
-    select.disabled = false;
+    select.innerHTML = html; select.disabled = false;
   },
   // ============================================================
   // 3. HISTORI MAINTENANCE TERAKHIR
@@ -275,9 +270,7 @@ const KeceAsetMaintenJs = {
       if (this.el.inputEstHargaParts) this.el.inputEstHargaParts.value = Number(data.est_biaya || 0).toLocaleString('id-ID');
       this.updatePreviewMaintenance();
       this.loadPrediksiMaintenance();
-    } catch (err) {
-      this.handleError(err);
-    }
+    } catch (err) { this.handleError(err); }
   },
   // ============================================================
   // 5. LOOPING PARTS
@@ -309,7 +302,7 @@ const KeceAsetMaintenJs = {
     });
     tbody.innerHTML = html;
     tbody.querySelectorAll('[data-remove-part]').forEach(button => {
-      button.addEventListener('click', () => this.removePart(Number(button.dataset.removePart)));
+    button.addEventListener('click', () => this.removePart(Number(button.dataset.removePart)));
     });
     const total = this.getTotalBiaya();
     if (this.el.totalBiaya) this.el.totalBiaya.textContent = this.formatRupiah(total);
@@ -360,8 +353,7 @@ const KeceAsetMaintenJs = {
   },
   async jalankanPrediksi() {
     if (!this.state.idAskend || !this.el.inputTglNowService?.value || !this.el.inputKmNow?.value || !this.el.inputKmPerHari?.value || !this.state.parts.length) {
-      this.clearPrediksiMaintenance();
-      return;
+      this.clearPrediksiMaintenance(); return;
     }
     const nomor = ++this.state.prediksiRequest;
     try {
@@ -438,8 +430,7 @@ const KeceAsetMaintenJs = {
       this.state.saving = false;
       if (!response || response.success !== true) {
         if (button) { button.disabled = false; button.textContent = 'Simpan'; button.hidden = false; }
-        alert(response?.message || 'Data maintenance gagal disimpan.');
-        return;
+        alert(response?.message || 'Data maintenance gagal disimpan.'); return;
       }
       if (response.data) this.renderPrediksiMaintenance(response.data);
       alert(response.message || 'Data maintenance berhasil disimpan.');
@@ -468,25 +459,15 @@ const KeceAsetMaintenJs = {
   escapeHtml(value) {
     return String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
   },
-  showSection(element) {
-    if (!element) return;
-    element.hidden = false;
-    element.style.display = '';
-  },
-  hideSection(element) {
-    if (!element) return;
-    element.hidden = true;
-    element.style.display = 'none';
-  },
+  showSection(element) { if (!element) return; element.hidden = false; element.style.display = ''; },
+  hideSection(element) { if (!element) return; element.hidden = true; element.style.display = 'none'; },
   handleError(err) {
     console.error('[KeceAsetMainten Error]:', err);
     const message = err && err.message ? err.message : String(err);
     if (this.el.outcomeMessage) this.el.outcomeMessage.textContent = message;
     else alert('Terjadi kesalahan: ' + message);
   },
-  returnToDashboard() {
-    window.history.back();
-  }
+  returnToDashboard() { window.history.back(); }
 };
 (function initKeceAsetMainten() {
   const start = () => KeceAsetMaintenJs.init();
