@@ -122,19 +122,21 @@ const KeceJurnalOutJs = {
       select.disabled = false; this.handleError(err);
     }
   },
-  populateDropdown(select, options, placeholder) {
+    populateDropdown(select, options, placeholder) {
     if (!select) return;
     let html = `<option value="">${this.escapeHtml(placeholder)}</option>`;
     if (Array.isArray(options)) {
+      const list = [];
       options.forEach((opt) => {
         const kode = String(opt && typeof opt === 'object' ? opt.kode || '' : opt || '').trim();
         const label = String(opt && typeof opt === 'object' ? opt.label || opt.kode || '' : opt || '').trim();
-        if (!kode) return;
-        html += `<option value="${this.escapeHtml(kode)}">${this.escapeHtml(label)}</option>`;
+        if (kode) list.push({ kode, label });
+      });
+      this.sortAscending(list, item => item.label).forEach((item) => {
+        html += `<option value="${this.escapeHtml(item.kode)}">${this.escapeHtml(item.label)}</option>`;
       });
     }
-    select.innerHTML = html;
-    select.disabled = false;
+    select.innerHTML = html; select.disabled = false;
   },
   async fetchAnggota() {
     const select = this.el.selectEntryOleh;
@@ -189,6 +191,9 @@ const KeceJurnalOutJs = {
   // ============================================================
   // 3. HELPER
   // ============================================================
+  sortAscending(items, getLabel) {
+    return items.slice().sort((a, b) => getLabel(a).localeCompare(getLabel(b), 'id', { sensitivity: 'base', numeric: true }));
+  },
   isLainnyaValue(value) {
     const val = String(value || '').trim().toLowerCase();
     return val === 'lainnya' || val === 'lainnya_';
