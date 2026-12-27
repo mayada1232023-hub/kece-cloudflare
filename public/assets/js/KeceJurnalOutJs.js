@@ -1,9 +1,9 @@
 /*
 FILE        : KeceJurnalOutJs.js
-REVISI      : REV Cloudflare 1.2
+REVISI      : REV Cloudflare 1.3
 TANGGAL REV : 27-12-2026
-JAM REV     : 14:22 WIB
-DESKRIPSI   : Flow looping item: Tambah/Cukup/Simpan/Dashboard; items ditampung di state lalu disimpan satu per satu via simpanJurnalPengeluaran; konfirmasi duplikasi dilanjutkan per item; handleSubmit dipecah jadi buildPayloadItem; hapus prepareNextPengeluaran.
+JAM REV     : 15:02 WIB
+DESKRIPSI   : Simpan disembunyikan saat init (hideSection); konfirmasi anti duplikasi cukup 1x untuk semua item (konfirmasi_duplikasi TRUE ke semua item); setelah sukses tombol Simpan disembunyikan via hideSection dan teks dikembalikan ke 'Simpan'; selain itu sama dengan REV Cloudflare 1.2.
 STATUS      : Menunggu deploy dan pengujian.
 */
 async function requestKeceJurnalOut(payload) { const { action, ...data } = payload; return kecePanggil(action, data); }
@@ -22,6 +22,7 @@ const KeceJurnalOutJs = {
     this.fetchAnggota();
     this.loadAnggotaUntukSiapa();
     this.bindEvents();
+    this.hideSection(this.el.btnSimpanPengeluaran);
   },
   cacheDom() {
     const ids = [
@@ -389,7 +390,8 @@ const KeceJurnalOutJs = {
     if (button) { button.disabled = true; button.textContent = '...Sedang proses menyimpan...'; }
     const mulai = this.state.saveIndex;
     for (let i = mulai; i < this.state.items.length; i++) {
-      const payload = Object.assign({}, this.state.items[i], { konfirmasi_duplikasi: (i === mulai && konfirmasi) ? 'TRUE' : 'FALSE' });
+      /*const payload = Object.assign({}, this.state.items[i], { konfirmasi_duplikasi: (i === mulai && konfirmasi) ? 'TRUE' : 'FALSE' });*/
+      const payload = Object.assign({}, this.state.items[i], { konfirmasi_duplikasi: konfirmasi ? 'TRUE' : 'FALSE' });
       let response;
       try { response = await requestKeceJurnalOut({action:'simpanJurnalPengeluaran',payload:payload}); }
       catch (err) { this.endSimpan(); this.handleError(err); return; }
@@ -403,7 +405,8 @@ const KeceJurnalOutJs = {
     this.state.saveIndex = 0;
     this.renderItemsTable();
     this.resetFormPengeluaran();
-    if (button) { button.disabled = true; button.hidden = true; }
+    /*if (button) { button.disabled = true; button.hidden = true; }*/
+    if (button) { button.textContent = 'Simpan'; button.disabled = false; this.hideSection(button); }
     this.loadSaldoTersedia(() => { this.updatePreviewPengeluaran(); });
   },
   showKonfirmasiDuplikasi(message) {
