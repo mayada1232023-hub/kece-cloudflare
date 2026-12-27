@@ -1,9 +1,9 @@
 /*
 FILE        : KeceJurnalOutJs.js
-REVISI      : REV Cloudflare 1.3
+REVISI      : REV Cloudflare 1.4
 TANGGAL REV : 27-12-2026
-JAM REV     : 15:02 WIB
-DESKRIPSI   : Simpan disembunyikan saat init (hideSection); konfirmasi anti duplikasi cukup 1x untuk semua item (konfirmasi_duplikasi TRUE ke semua item); setelah sukses tombol Simpan disembunyikan via hideSection dan teks dikembalikan ke 'Simpan'; selain itu sama dengan REV Cloudflare 1.2.
+JAM REV     : 16:17 WIB
+DESKRIPSI   : Cek anti duplikat saat Tambah (JS, 5 field sesuai cekDuplikasiPengeluaran_); CANCEL membatalkan proses (item dikosongkan, Tambah/Cukup/Simpan disembunyikan, hanya Dashboard); OK melanjutkan; showKonfirmasiDuplikasi memakai callback; selain itu sama dengan REV Cloudflare 1.3.
 STATUS      : Menunggu deploy dan pengujian.
 */
 async function requestKeceJurnalOut(payload) { const { action, ...data } = payload; return kecePanggil(action, data); }
@@ -340,13 +340,44 @@ const KeceJurnalOutJs = {
     return payload;
     /*this.simpanPengeluaran(payload);*/
   },
-    addItem() {
+    /*addItem() {
     if (this.state.saving) return;
     const payload = this.buildPayloadItem();
     if (!payload) return;
     this.state.items.push(payload);
     this.renderItemsTable();
     this.resetFormPengeluaran();
+  },*/
+    addItem() {
+    if (this.state.saving) return;
+    const payload = this.buildPayloadItem();
+    if (!payload) return;
+    if (this.cekDuplikatItem(payload) === null) { this.pushItem(payload); return; }
+    this.showKonfirmasiDuplikasi('Potensi duplikat: data yang mirip sudah ada di daftar. Jika ragu klik CANCEL, jika yakin klik OK.', () => this.pushItem(payload), () => this.batalProses());
+  },
+  pushItem(payload) { this.state.items.push(payload); this.renderItemsTable(); this.resetFormPengeluaran(); },
+  cekDuplikatItem(p) {
+    let min = null;
+    this.state.items.forEach(item => {
+      let beda = 0;
+      if (item.tgl_jurnal_out !== p.tgl_jurnal_out) beda++;
+      if (item.untuk_siapa !== p.untuk_siapa) beda++;
+      if (item.nama_pengeluaran !== p.nama_pengeluaran) beda++;
+      if (Number(item.qty_out) !== Number(p.qty_out)) beda++;
+      if (Number(item.biaya_pengeluaran) !== Number(p.biaya_pengeluaran)) beda++;
+      if (beda <= 3 && (min === null || beda < min)) min = beda;
+    });
+    return min;
+  },
+  batalProses() {
+    this.state.items = [];
+    this.state.saveIndex = 0;
+    this.renderItemsTable();
+    this.resetFormPengeluaran();
+    this.hideSection(this.el.btnTambahItem);
+    this.hideSection(this.el.btnCukup);
+    this.hideSection(this.el.btnSimpanPengeluaran);
+    this.showSection(this.el.btnDashboard);
   },
   removeItem(index) {
     if (this.state.saving || !Number.isInteger(index) || index < 0 || index >= this.state.items.length) return;
@@ -390,12 +421,14 @@ const KeceJurnalOutJs = {
     if (button) { button.disabled = true; button.textContent = '...Sedang proses menyimpan...'; }
     const mulai = this.state.saveIndex;
     for (let i = mulai; i < this.state.items.length; i++) {
-      /*const payload = Object.assign({}, this.state.items[i], { konfirmasi_duplikasi: (i === mulai && konfirmasi) ? 'TRUE' : 'FALSE' });*/
+      
       const payload = Object.assign({}, this.state.items[i], { konfirmasi_duplikasi: konfirmasi ? 'TRUE' : 'FALSE' });
       let response;
       try { response = await requestKeceJurnalOut({action:'simpanJurnalPengeluaran',payload:payload}); }
       catch (err) { this.endSimpan(); this.handleError(err); return; }
-      if (response && response.needs_confirmation === true) { this.endSimpan(); this.showKonfirmasiDuplikasi(response.message || '[JS] Pastikan data ini belum pernah di input, jika ragu klik CANCEL.'); return; }
+      if (response && response.needs_confirmation === true) { 
+        this.endSimpan(); 
+        this.showKonfirmasiDuplikasi(response.message || '[JS] Pastikan data ini belum pernah di input, jika ragu klik CANCEL.', () => this.simpanSemua(true), null); return; }
       if (!response || response.success !== true) { this.endSimpan(); alert(response?.message || 'Data pengeluaran gagal disimpan.'); return; }
       this.state.saveIndex = i + 1;
     }
@@ -405,65 +438,21 @@ const KeceJurnalOutJs = {
     this.state.saveIndex = 0;
     this.renderItemsTable();
     this.resetFormPengeluaran();
-    /*if (button) { button.disabled = true; button.hidden = true; }*/
+    
     if (button) { button.textContent = 'Simpan'; button.disabled = false; this.hideSection(button); }
     this.loadSaldoTersedia(() => { this.updatePreviewPengeluaran(); });
   },
-  showKonfirmasiDuplikasi(message) {
+    showKonfirmasiDuplikasi(message, onOk, onCancel) {
     const overlay = this.el.confirmDuplikasiOverlay;
     const messageElement = this.el.confirmDuplikasiMessage;
     const okButton = this.el.btnKonfirmasiDuplikasiOk;
     const cancelButton = this.el.btnKonfirmasiDuplikasiCancel;
-    if (!overlay || !messageElement || !okButton || !cancelButton) { alert(message); return; }
+    if (!overlay || !messageElement || !okButton || !cancelButton) { if (window.confirm(message)) { onOk(); } else if (onCancel) { onCancel(); } return; }
     messageElement.textContent = message;
     overlay.style.display = 'flex';
-    okButton.onclick = () => { overlay.style.display = 'none'; this.simpanSemua(true); };
-    cancelButton.onclick = () => { overlay.style.display = 'none'; };
+    okButton.onclick = () => { overlay.style.display = 'none'; onOk(); };
+    cancelButton.onclick = () => { overlay.style.display = 'none'; if (onCancel) onCancel(); };
   },
-  /*async simpanPengeluaran(payload) {
-    const button = this.el.btnSimpanPengeluaran;
-    const defaultText = 'Simpan';
-    if (button) { button.disabled = true; button.textContent = '...Sedang proses menyimpan...'; }
-    let response;
-    try {
-      response = await requestKeceJurnalOut({action:'simpanJurnalPengeluaran',payload:payload});
-    } catch (err) {
-      if (button) { button.disabled = false; button.textContent = defaultText; }
-      this.handleError(err); return;
-    }
-    if (!response) {
-      if (button) { button.disabled = false; button.textContent = defaultText; }
-      alert('Data pengeluaran gagal disimpan.'); return;
-    }
-    if (response.needs_confirmation === true) {
-      if (button) { button.disabled = false; button.textContent = defaultText; }
-      this.showKonfirmasiDuplikasi(response.message || '[JS] Pastikan data ini belum pernah di input, jika ragu klik CANCEL.', payload);
-      return;
-    }
-    if (response.success !== true) {
-      if (button) { button.disabled = false; button.textContent = defaultText; }
-      alert(response.message || 'Data pengeluaran gagal disimpan.'); return;
-    }
-    if (button) { button.disabled = false; button.textContent = 'Tambah'; }
-    alert(response.message || 'Pengeluaran berhasil disimpan.');
-    this.loadSaldoTersedia(() => { this.updatePreviewPengeluaran(); });
-  },
-  showKonfirmasiDuplikasi(message, payload) {
-    const overlay = this.el.confirmDuplikasiOverlay;
-    const messageElement = this.el.confirmDuplikasiMessage;
-    const okButton = this.el.btnKonfirmasiDuplikasiOk;
-    const cancelButton = this.el.btnKonfirmasiDuplikasiCancel;
-    if (!overlay || !messageElement || !okButton || !cancelButton) { alert(message); return; }
-    messageElement.textContent = message;
-    overlay.style.display = 'flex';
-    okButton.onclick = () => {
-      overlay.style.display = 'none';
-      const payloadKonfirmasi = Object.assign({}, payload);
-      payloadKonfirmasi.konfirmasi_duplikasi = 'TRUE';
-      this.simpanPengeluaran(payloadKonfirmasi);
-    };
-    cancelButton.onclick = () => { overlay.style.display = 'none'; };
-  },*/
   resetFormPengeluaran() {
     this.renderInitialData();
     if (this.el.selectNamaPengeluaran) { this.el.selectNamaPengeluaran.value = ''; }
@@ -480,11 +469,6 @@ const KeceJurnalOutJs = {
     this.hideSection(this.el.pengeluaranCustomContainer);
     this.updatePreviewPengeluaran();
   },
-  /*prepareNextPengeluaran() {
-    const button = this.el.btnSimpanPengeluaran;
-    if (button) { button.disabled = false; button.textContent = 'Simpan'; }
-    this.resetFormPengeluaran();
-    this.openEntryForm();  },*/
   // ============================================================
   // 7. KEMBALI KE GATE PENCATAT
   // ============================================================
