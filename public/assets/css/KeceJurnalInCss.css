@@ -1,11 +1,10 @@
 /*
 FILE        : KeceJurnalInCss.html
-REVISI      : REV-1.1
-TANGGAL REV : 21-11-2026
-JAM REV     : 16:40 WIB
-DESKRIPSI   : CSS disesuaikan dengan selector KeceJurnalIn.html
-STATUS      : MENUNGGU DEPLOY DAN PENGUJIAN AKTUAL
-*/
+REVISI      : REV-1.2
+TANGGAL REV : 27-12-2026
+JAM REV     : 11:32 WIB
+DESKRIPSI   : Tambah style Petunjuk Pengisian (guide-box); selector lain tidak diubah
+STATUS      : MENUNGGU DEPLOY DAN PENGUJIAN AKTUAL */
 
 :root {
 --primary-color:#1e3a8a;
@@ -216,13 +215,8 @@ border-radius:6px;
 cursor:pointer;
 transition:background-color 0.2s;
 }
-#btnSimpanPemasukan:hover {
-background-color:#15803d;
-}
-#btnSimpanPemasukan:disabled {
-opacity:0.6;
-cursor:not-allowed;
-}
+#btnSimpanPemasukan:hover {background-color:#15803d;}
+#btnSimpanPemasukan:disabled {opacity:0.6;cursor:not-allowed;}
 #btnSimpanPengeluaran {
 display:block;
 width:100%;
@@ -263,22 +257,69 @@ background-color:#f8fafc;
 border:1px solid var(--border-color);
 border-radius:var(--radius);
 }
+/* PETUNJUK PENGISIAN */
+.guide-box {
+margin-bottom:18px;
+background-color:var(--card-bg);
+border:1px solid #bfdbfe;
+border-left:5px solid var(--accent-color);
+border-radius:var(--radius);
+box-shadow:var(--shadow-sm);
+overflow:hidden;
+}
+.guide-box details {width:100%;}
+.guide-title {
+display:flex;
+align-items:center;
+gap:10px;
+padding:14px 16px;
+font-size:0.95rem;
+font-weight:700;
+color:var(--primary-color);
+background:linear-gradient(135deg,#eff6ff 0%,#dbeafe 100%);
+cursor:pointer;
+list-style:none;
+user-select:none;
+transition:background 0.2s;
+}
+.guide-title::-webkit-details-marker {display:none;}
+.guide-title::before {
+content:"i";
+flex:0 0 24px;
+width:24px;
+height:24px;
+line-height:24px;
+text-align:center;
+font-size:0.8rem;
+font-weight:700;
+font-style:italic;
+color:#ffffff;
+background-color:var(--accent-color);
+border-radius:50%;
+}
+.guide-title::after {content:"▾";margin-left:auto;font-size:1rem;transition:transform 0.25s;}
+.guide-title:hover {background:linear-gradient(135deg,#dbeafe 0%,#bfdbfe 100%);}
+.guide-title:focus-visible {outline:none;box-shadow:inset 0 0 0 3px rgba(59,130,246,0.35);}
+.guide-box details[open] > .guide-title {border-bottom:1px solid #bfdbfe;}
+.guide-box details[open] > .guide-title::after {transform:rotate(180deg);}
+.guide-content {padding:14px 16px 16px;background-color:#ffffff;animation:guideFade 0.25s ease;}
+.guide-content p {margin:0 0 6px;padding-left:14px;font-size:0.84rem;line-height:1.6;color:var(--text-main);}
+.guide-content p:has(> strong) {
+  margin:14px 0 8px;padding:6px 10px;background-color:var(--primary-light);
+  border-left:3px solid var(--accent-color);border-radius:4px;
+}
+.guide-content p:has(> strong):first-child {margin-top:0;}
+.guide-content strong {font-weight:700;color:var(--primary-color);}
+@keyframes guideFade {from { opacity:0; transform:translateY(-4px); }to { opacity:1; transform:translateY(0); }}
 @media(max-width:480px) {
-body {
-padding:12px 8px;
-}
-.form-card {
-padding:15px;
-}
-.step-header {
-padding:16px;
-}
-.preview-row {
-gap:8px;
-}
+ body {padding:12px 8px;}
+.form-card {padding:15px;}
+.step-header {padding:16px;}
+.preview-row {gap:8px;}
 .preview-key,
-.preview-value {
-font-size:0.78rem;
-}
+.preview-value {font-size:0.78rem;}
+.guide-title {padding:12px;font-size:0.88rem;}
+.guide-content {padding:12px;}
+.guide-content p {font-size:0.8rem;padding-left:8px;}
 }
 
