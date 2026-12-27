@@ -1,9 +1,9 @@
 <!--
 FILE        : KeceJurnalOut.html
-REV         : REV Cloudflare 1.2
+REV         : REV Cloudflare 1.3
 TGL REV     : 27-12-2026
-JAM REV     : 13:19 WIB
-DESKRIPSI   : Perbaikan untuk flow baru looping entry data
+JAM REV     : 13:48 WIB
+DESKRIPSI   : Flow multi-item: tambah wrapper sectionInputItem, tabel rincian, tombol Tambah/Cukup, Simpan awalnya hidden, baris preview Total; selain itu sama dengan REV Cloudflare 1.2.
 STATUS      : Menunggu pengujian
 -->
 <!DOCTYPE html>
@@ -49,6 +49,7 @@ STATUS      : Menunggu pengujian
 <label class="field-label" for="inputTanggalPengeluaran">Tanggal</label>
 <input type="date" id="inputTanggalPengeluaran" class="field-input">
 </div>
+<div>
 <!-- NAMA PENGELUARAN -->
 <div class="field">
 <label class="field-label" for="selectNamaPengeluaran">Nama Pengeluaran</label>
@@ -113,6 +114,10 @@ STATUS      : Menunggu pengujian
 <label class="field-label" for="inputKetPengeluaran">Keterangan</label>
 <textarea id="inputKetPengeluaran" class="field-textarea" placeholder="Misal: Beli beras 1 karung atau Hadiah ulang tahu Desi"></textarea>
 </div>
+</div>
+<div id="containerTabelItemOut" class="field" hidden>
+<table class="rincian-table"><thead><tr><th>No</th><th>Nama</th><th>Qty</th><th>Satuan</th><th>Harga</th><th>Biaya</th><th></th></tr></thead><tbody id="tbodyRincianOut"></tbody><tfoot><tr><td colspan="5">Total</td><td id="totalBiayaOut">Rp 0</td><td></td></tr></tfoot></table>
+</div>
 <!-- PREVIEW PENGELUARAN -->
 <section class="preview-card">
 <h3 class="preview-title">Hasil pencatatan</h3>
@@ -149,12 +154,15 @@ STATUS      : Menunggu pengujian
 <span id="prevUntukSiapa" class="preview-value">-</span>
 </div>
 <div class="preview-row">
+<div class="preview-row"><span class="preview-key">Total Pengeluaran</span><span id="prevTotalPengeluaran" class="preview-value">Rp 0</span></div>
 <span class="preview-key">Pencatat</span>
 <span id="prevPencatatPengeluaran" class="preview-value">-</span>
 </div>
 </section>
 <div class="btn-row">
-<button type="button" id="btnSimpanPengeluaran">Simpan</button>
+<button type="button" id="btnTambahItem">Tambah</button>
+<button type="button" id="btnCukup">Cukup</button>
+<button type="button" id="btnSimpanPengeluaran" hidden>Simpan</button>
 <button type="button" onclick="returnToDashboard()">Dashboard</button>
 </div>
 </section>
