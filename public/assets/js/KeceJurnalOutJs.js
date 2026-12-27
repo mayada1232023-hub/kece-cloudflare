@@ -7,7 +7,7 @@ DESKRIPSI   : Perbaikan SyntaxError di updatePreviewPengeluaran (selectedText: o
 STATUS      : Perbaikan syntax; menunggu deploy dan pengujian.
 */
 async function requestKeceJurnalOut(payload) { const { action, ...data } = payload; return kecePanggil(action, data); }
-const KeceJurnalOutJs = {
+const KeceJurnalOutJs = { 
   state: { idKel: '', entryOleh: '', anggota: [], initialized: false, saving: false },
   el: {},
   // ============================================================
@@ -34,20 +34,11 @@ const KeceJurnalOutJs = {
     ];
     this.el = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
   },
-  showSection(element) {
-    if (!element) return; element.hidden = false; element.style.display = '';
-  },
-  hideSection(element) {
-    if (!element) return; element.hidden = true; element.style.display = 'none';
-  },
-  showEntryContext() {
-    this.hideSection(this.el.formPengeluaran);
-    this.showSection(this.el.entryContextCard);
-  },
-  openEntryForm() {
-    this.hideSection(this.el.entryContextCard);
-    this.showSection(this.el.formPengeluaran);
-    this.updatePreviewPengeluaran();
+  showSection(element) { if (!element) return; element.hidden = false; element.style.display = ''; },
+  hideSection(element) { if (!element) return; element.hidden = true; element.style.display = 'none'; },
+  showEntryContext() { this.hideSection(this.el.formPengeluaran); this.showSection(this.el.entryContextCard);},
+  openEntryForm() { this.hideSection(this.el.entryContextCard); this.showSection(this.el.formPengeluaran);
+      this.updatePreviewPengeluaran();
   },
   loadStateFromGlobal() {
     const idKelElement = this.el.id_kel;
@@ -57,8 +48,7 @@ const KeceJurnalOutJs = {
       console.error('[KeceJurnalOut] id_kel tidak tersedia.');
       this.handleError(new Error('[KeceJurnalOut] id_kel tidak tersedia.')); return;
     }
-    this.state.idKel = idKel;
-    console.log('[KeceJurnalOut] id_kel:', this.state.idKel);
+    this.state.idKel = idKel; console.log('[KeceJurnalOut] id_kel:', this.state.idKel);
   },
   async loadSaldoTersedia(onComplete) {
     const saldoElement = this.el.saldoValue;
