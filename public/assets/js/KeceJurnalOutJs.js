@@ -1,14 +1,14 @@
 /*
 FILE        : KeceJurnalOutJs.js
-REVISI      : REV Cloudflare 1.1
-TANGGAL REV : 23-12-2026
-JAM REV     : 16:09 WIB
-DESKRIPSI   : Perbaikan SyntaxError di updatePreviewPengeluaran (selectedText: operator ?. terpotong baris, dikembalikan 1 baris seperti GAS PASS); selain itu sama dengan REV Cloudflare 1.0 (harga_item dipertahankan).
-STATUS      : Perbaikan syntax; menunggu deploy dan pengujian.
+REVISI      : REV Cloudflare 1.2
+TANGGAL REV : 27-12-2026
+JAM REV     : 14:22 WIB
+DESKRIPSI   : Flow looping item: Tambah/Cukup/Simpan/Dashboard; items ditampung di state lalu disimpan satu per satu via simpanJurnalPengeluaran; konfirmasi duplikasi dilanjutkan per item; handleSubmit dipecah jadi buildPayloadItem; hapus prepareNextPengeluaran.
+STATUS      : Menunggu deploy dan pengujian.
 */
 async function requestKeceJurnalOut(payload) { const { action, ...data } = payload; return kecePanggil(action, data); }
 const KeceJurnalOutJs = { 
-  state: { idKel: '', entryOleh: '', anggota: [], initialized: false, saving: false },
+  state: { idKel: '', entryOleh: '', anggota: [], items: [], saveIndex: 0, initialized: false, saving: false },
   el: {},
   // ============================================================
   // 1. INISIALISASI
@@ -30,7 +30,8 @@ const KeceJurnalOutJs = {
       'prevQtyOut', 'prevSatuan', 'pengeluaranCustomContainer', 'inputPengeluaranCustom', 'selectPokPrioritas',
       'selectUntukSiapa', 'inputHargaItem','inputBiayaPengeluaran', 'inputKetPengeluaran', 'prevTanggalPengeluaran', 'prevUntukSiapa',
       'prevNamaPengeluaran', 'prevPokPrioritas', 'prevHargaItem','prevBiayaPengeluaran', 'prevPencatatPengeluaran', 'btnSimpanPengeluaran',
-      'outcomeMessage', 'confirmDuplikasiOverlay', 'confirmDuplikasiMessage', 'btnKonfirmasiDuplikasiOk', 'btnKonfirmasiDuplikasiCancel'
+      'outcomeMessage', 'confirmDuplikasiOverlay', 'confirmDuplikasiMessage', 'btnKonfirmasiDuplikasiOk', 'btnKonfirmasiDuplikasiCancel', 
+      'btnTambahItem', 'btnCukup', 'btnDashboard', 'containerTabelItemOut', 'tbodyRincianOut', 'totalBiayaOut', 'prevTotalPengeluaran'
     ];
     this.el = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
   },
@@ -236,12 +237,10 @@ const KeceJurnalOutJs = {
       element.addEventListener('input', () => this.updatePreviewPengeluaran());
       element.addEventListener('change', () => this.updatePreviewPengeluaran());
     });
-    if (this.el.btnSimpanPengeluaran) {
-      this.el.btnSimpanPengeluaran.addEventListener('click', () => {
-        if (this.el.btnSimpanPengeluaran.textContent.trim() === 'Tambah') { this.prepareNextPengeluaran(); return; }
-        this.handleSubmitPengeluaran();
-      });
-    }
+    if (this.el.btnTambahItem) this.el.btnTambahItem.addEventListener('click', () => this.addItem());
+    if (this.el.btnCukup) this.el.btnCukup.addEventListener('click', () => this.finishItems());
+    if (this.el.btnSimpanPengeluaran) this.el.btnSimpanPengeluaran.addEventListener('click', () => this.handleSubmitPengeluaran());
+    if (this.el.btnDashboard) this.el.btnDashboard.addEventListener('click', () => returnToDashboard());
   },
   bindAmountMasking(element) {
     if (!element) return;
@@ -267,6 +266,7 @@ const KeceJurnalOutJs = {
       prevPokPrioritas: selectedText(this.el.selectPokPrioritas),
       prevHargaItem: this.formatRupiah(this.getCleanAmount(this.el.inputHargaItem)),
       prevBiayaPengeluaran: this.formatRupiah(this.hitungBiaya()),
+      prevTotalPengeluaran: this.formatRupiah(this.getTotalItems()),
       prevPencatatPengeluaran: this.el.selectEntryOleh?.value || '-'
     };
     Object.entries(preview).forEach(([id, value]) => {
@@ -290,7 +290,7 @@ const KeceJurnalOutJs = {
   // 6. VALIDASI DAN SIMPAN PENGELUARAN
   // Kontrak payload backend kece_jurnal_out.
   // ============================================================
-  handleSubmitPengeluaran() {
+  buildPayloadItem() {
     const idKel = this.state.idKel;
     const tglJurnalOut = this.el.inputTanggalPengeluaran?.value.trim() || '';
     const entryOleh = this.el.selectEntryOleh?.value.trim() || '';
@@ -316,7 +316,7 @@ const KeceJurnalOutJs = {
     if (!satuanPilihan) return alert('Pilih satuan pengeluaran.');
     if (this.isLainnyaValue(satuanPilihan) && !satuanCustom) { alert('Nama satuan lainnya wajib diisi.'); this.el.inputSatuanCustom?.focus(); return; }
     if (hargaItem <= 0) { return alert('Harga item harus lebih besar dari nol.'); }
-    if (this.el.inputHargaItem) { this.el.inputHargaItem.value = ''; }
+    /*if (this.el.inputHargaItem) { this.el.inputHargaItem.value = ''; }*/
     if (biayaPengeluaran <= 0) { return alert('Biaya pengeluaran harus lebih besar dari nol.'); }
     const payload = {
       id_kel: idKel,
@@ -333,12 +333,91 @@ const KeceJurnalOutJs = {
       nama_pengeluaran_custom: namaPengeluaranCustom,
       harga_item: hargaItem,
       biaya_pengeluaran: biayaPengeluaran,
-      ket: ket,
-      konfirmasi_duplikasi: 'FALSE'
+      ket: ket
+      /*konfirmasi_duplikasi: 'FALSE'*/
     };
-    this.simpanPengeluaran(payload);
+    return payload;
+    /*this.simpanPengeluaran(payload);*/
   },
-  async simpanPengeluaran(payload) {
+    addItem() {
+    if (this.state.saving) return;
+    const payload = this.buildPayloadItem();
+    if (!payload) return;
+    this.state.items.push(payload);
+    this.renderItemsTable();
+    this.resetFormPengeluaran();
+  },
+  removeItem(index) {
+    if (this.state.saving || !Number.isInteger(index) || index < 0 || index >= this.state.items.length) return;
+    this.state.items.splice(index, 1);
+    this.renderItemsTable();
+    this.updatePreviewPengeluaran();
+  },
+  getTotalItems() { return this.state.items.reduce((total, item) => total + (Number(item.biaya_pengeluaran) || 0), 0); },
+  renderItemsTable() {
+    const tbody = this.el.tbodyRincianOut;
+    if (!tbody) return;
+    let html = '';
+    this.state.items.forEach((item, index) => {
+      html += `<tr><td>${index + 1}</td><td>${this.escapeHtml(item.nama_pengeluaran)}</td><td>${this.escapeHtml(item.qty_out)}</td><td>${this.escapeHtml(item.satuan)}</td><td>${this.formatRupiah(item.harga_item)}</td><td>${this.formatRupiah(item.biaya_pengeluaran)}</td><td><button type="button" data-remove-item="${index}">Hapus</button></td></tr>`;
+    });
+    tbody.innerHTML = html;
+    tbody.querySelectorAll('[data-remove-item]').forEach(button => { button.addEventListener('click', () => this.removeItem(Number(button.dataset.removeItem))); });
+    if (this.el.totalBiayaOut) this.el.totalBiayaOut.textContent = this.formatRupiah(this.getTotalItems());
+    if (this.state.items.length) { this.showSection(this.el.containerTabelItemOut); } else { this.hideSection(this.el.containerTabelItemOut); }
+  },
+  finishItems() {
+    if (!this.state.items.length) return alert('Klik Tambah minimal satu item pengeluaran.');
+    this.hideSection(this.el.btnTambahItem);
+    this.hideSection(this.el.btnCukup);
+    if (this.el.btnSimpanPengeluaran) { this.el.btnSimpanPengeluaran.hidden = false; this.el.btnSimpanPengeluaran.style.removeProperty('display'); }
+    this.updatePreviewPengeluaran();
+  },
+  handleSubmitPengeluaran() {
+    if (this.state.saving) return;
+    if (!this.state.items.length) return alert('Tambahkan minimal satu item pengeluaran.');
+    this.simpanSemua(false);
+  },
+  endSimpan() {
+    const button = this.el.btnSimpanPengeluaran;
+    this.state.saving = false;
+    if (button) { button.disabled = false; button.textContent = 'Simpan'; }
+  },
+  async simpanSemua(konfirmasi) {
+    const button = this.el.btnSimpanPengeluaran;
+    this.state.saving = true;
+    if (button) { button.disabled = true; button.textContent = '...Sedang proses menyimpan...'; }
+    const mulai = this.state.saveIndex;
+    for (let i = mulai; i < this.state.items.length; i++) {
+      const payload = Object.assign({}, this.state.items[i], { konfirmasi_duplikasi: (i === mulai && konfirmasi) ? 'TRUE' : 'FALSE' });
+      let response;
+      try { response = await requestKeceJurnalOut({action:'simpanJurnalPengeluaran',payload:payload}); }
+      catch (err) { this.endSimpan(); this.handleError(err); return; }
+      if (response && response.needs_confirmation === true) { this.endSimpan(); this.showKonfirmasiDuplikasi(response.message || '[JS] Pastikan data ini belum pernah di input, jika ragu klik CANCEL.'); return; }
+      if (!response || response.success !== true) { this.endSimpan(); alert(response?.message || 'Data pengeluaran gagal disimpan.'); return; }
+      this.state.saveIndex = i + 1;
+    }
+    this.state.saving = false;
+    alert('Pengeluaran berhasil disimpan.');
+    this.state.items = [];
+    this.state.saveIndex = 0;
+    this.renderItemsTable();
+    this.resetFormPengeluaran();
+    if (button) { button.disabled = true; button.hidden = true; }
+    this.loadSaldoTersedia(() => { this.updatePreviewPengeluaran(); });
+  },
+  showKonfirmasiDuplikasi(message) {
+    const overlay = this.el.confirmDuplikasiOverlay;
+    const messageElement = this.el.confirmDuplikasiMessage;
+    const okButton = this.el.btnKonfirmasiDuplikasiOk;
+    const cancelButton = this.el.btnKonfirmasiDuplikasiCancel;
+    if (!overlay || !messageElement || !okButton || !cancelButton) { alert(message); return; }
+    messageElement.textContent = message;
+    overlay.style.display = 'flex';
+    okButton.onclick = () => { overlay.style.display = 'none'; this.simpanSemua(true); };
+    cancelButton.onclick = () => { overlay.style.display = 'none'; };
+  },
+  /*async simpanPengeluaran(payload) {
     const button = this.el.btnSimpanPengeluaran;
     const defaultText = 'Simpan';
     if (button) { button.disabled = true; button.textContent = '...Sedang proses menyimpan...'; }
@@ -381,7 +460,7 @@ const KeceJurnalOutJs = {
       this.simpanPengeluaran(payloadKonfirmasi);
     };
     cancelButton.onclick = () => { overlay.style.display = 'none'; };
-  },
+  },*/
   resetFormPengeluaran() {
     this.renderInitialData();
     if (this.el.selectNamaPengeluaran) { this.el.selectNamaPengeluaran.value = ''; }
@@ -398,12 +477,11 @@ const KeceJurnalOutJs = {
     this.hideSection(this.el.pengeluaranCustomContainer);
     this.updatePreviewPengeluaran();
   },
-  prepareNextPengeluaran() {
+  /*prepareNextPengeluaran() {
     const button = this.el.btnSimpanPengeluaran;
     if (button) { button.disabled = false; button.textContent = 'Simpan'; }
     this.resetFormPengeluaran();
-    this.openEntryForm();
-  },
+    this.openEntryForm();  },*/
   // ============================================================
   // 7. KEMBALI KE GATE PENCATAT
   // ============================================================
