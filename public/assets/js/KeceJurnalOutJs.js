@@ -353,7 +353,8 @@ const KeceJurnalOutJs = {
     const payload = this.buildPayloadItem();
     if (!payload) return;
     if (this.cekDuplikatItem(payload) === null) { this.pushItem(payload); return; }
-    this.showKonfirmasiDuplikasi('Potensi duplikat: data yang mirip sudah ada di daftar. Jika ragu klik CANCEL, jika yakin klik OK.', () => this.pushItem(payload), () => this.batalProses());
+    this.showKonfirmasiDuplikasi('Potensi duplikat: data yang mirip sudah ada di daftar. Jika ragu klik CANCEL, jika yakin klik OK.', 
+    () => this.pushItem(payload), () => this.batalProses());
   },
   pushItem(payload) { this.state.items.push(payload); this.renderItemsTable(); this.resetFormPengeluaran(); },
   cekDuplikatItem(p) {
@@ -378,6 +379,8 @@ const KeceJurnalOutJs = {
     this.hideSection(this.el.btnCukup);
     this.hideSection(this.el.btnSimpanPengeluaran);
     this.showSection(this.el.btnDashboard);
+    this.loadSaldoTersedia(() => { this.updatePreviewPengeluaran(); });
+  },
   },
   removeItem(index) {
     if (this.state.saving || !Number.isInteger(index) || index < 0 || index >= this.state.items.length) return;
@@ -428,7 +431,7 @@ const KeceJurnalOutJs = {
       catch (err) { this.endSimpan(); this.handleError(err); return; }
       if (response && response.needs_confirmation === true) { 
         this.endSimpan(); 
-        this.showKonfirmasiDuplikasi(response.message || '[JS] Pastikan data ini belum pernah di input, jika ragu klik CANCEL.', () => this.simpanSemua(true), null); return; }
+        this.showKonfirmasiDuplikasi(response.message || '[JS] Pastikan data ini belum pernah di input, jika ragu klik CANCEL.', () => this.simpanSemua(true), () => this.batalProses()); return; }
       if (!response || response.success !== true) { this.endSimpan(); alert(response?.message || 'Data pengeluaran gagal disimpan.'); return; }
       this.state.saveIndex = i + 1;
     }
