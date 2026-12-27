@@ -1,10 +1,10 @@
 <!--
 FILE        : KeceJurnalOut.html
-REV         : REV Cloudflare 1.1
-TGL REV     : 23-12-2026
-JAM REV     : 15:46 WIB
-DESKRIPSI   : Perbaikan struktur HTML blok preview (tambah div preview-row Biaya Pengeluaran, penutup section preview-card); selain itu sama dengan REV Cloudflare 1.0.
-STATUS      : Perbaikan struktur HTML; menunggu pengujian
+REV         : REV Cloudflare 1.2
+TGL REV     : 27-12-2026
+JAM REV     : 13:19 WIB
+DESKRIPSI   : Perbaikan untuk flow baru looping entry data
+STATUS      : Menunggu pengujian
 -->
 <!DOCTYPE html>
 <html lang="id">
@@ -111,7 +111,7 @@ STATUS      : Perbaikan struktur HTML; menunggu pengujian
 <!-- KETERANGAN -->
 <div class="field">
 <label class="field-label" for="inputKetPengeluaran">Keterangan</label>
-<textarea id="inputKetPengeluaran" class="field-textarea" placeholder="Misal: Beli beras 1 karung atau Hadiah ualng tahu Desi"></textarea>
+<textarea id="inputKetPengeluaran" class="field-textarea" placeholder="Misal: Beli beras 1 karung atau Hadiah ulang tahu Desi"></textarea>
 </div>
 <!-- PREVIEW PENGELUARAN -->
 <section class="preview-card">
@@ -154,7 +154,7 @@ STATUS      : Perbaikan struktur HTML; menunggu pengujian
 </div>
 </section>
 <div class="btn-row">
-<button type="button" id="btnSimpanPengeluaran" class="btn-">Simpan</button>
+<button type="button" id="btnSimpanPengeluaran">Simpan</button>
 <button type="button" onclick="returnToDashboard()">Dashboard</button>
 </div>
 </section>
