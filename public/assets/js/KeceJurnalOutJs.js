@@ -1,9 +1,9 @@
 /*
 FILE        : KeceJurnalOutJs.js
-REVISI      : REV Cloudflare 1.4
-TANGGAL REV : 27-12-2026
-JAM REV     : 16:17 WIB
-DESKRIPSI   : Cek anti duplikat saat Tambah (JS, 5 field sesuai cekDuplikasiPengeluaran_); CANCEL membatalkan proses (item dikosongkan, Tambah/Cukup/Simpan disembunyikan, hanya Dashboard); OK melanjutkan; showKonfirmasiDuplikasi memakai callback; selain itu sama dengan REV Cloudflare 1.3.
+REVISI      : REV Cloudflare 1.7
+TANGGAL REV : 28-12-2026
+JAM REV     : 10:13 WIB
+DESKRIPSI   : Duplicate persis dan mirip sama-sama memakai modal OK/CANCEL saat Tambah; keputusan OK diterima; Simpan mengirim konfirmasi_duplikasi TRUE sehingga tidak ada filter ganda; selain itu sama dengan REV Cloudflare 1.6.
 STATUS      : Menunggu deploy dan pengujian.
 */
 async function requestKeceJurnalOut(payload) { const { action, ...data } = payload; return kecePanggil(action, data); }
@@ -340,22 +340,35 @@ const KeceJurnalOutJs = {
     return payload;
     /*this.simpanPengeluaran(payload);*/
   },
-    /*addItem() {
+  async addItem() {
     if (this.state.saving) return;
     const payload = this.buildPayloadItem();
     if (!payload) return;
-    this.state.items.push(payload);
-    this.renderItemsTable();
-    this.resetFormPengeluaran();
-  },*/
-    addItem() {
+    const select = this.el.selectNamaPengeluaran;
+    const namaLabel = this.isLainnyaValue(select.value) ? payload.nama_pengeluaran_custom : (select.options[select.selectedIndex]?.textContent || '').trim();
+    this.state.saving = true;
+    let hasil;
+    try { hasil = await requestKeceJurnalOut({action:'cekDuplikasiJurnalPengeluaran',payload:{ id_kel: payload.id_kel, tgl_jurnal_out: payload.tgl_jurnal_out, untuk_siapa: payload.untuk_siapa, nama_pengeluaran: namaLabel, qty_out: payload.qty_out, biaya_pengeluaran: payload.biaya_pengeluaran }}); }
+    catch (err) { this.state.saving = false; this.handleError(err); return; }
+    this.state.saving = false;
+    if (!hasil || hasil.success !== true) { alert(hasil?.message || 'Cek duplikasi gagal.'); return; }
+    if (hasil.duplicate === true || hasil.needs_confirmation === true || this.cekDuplikatItem(payload) !== null) {
+      this.showKonfirmasiDuplikasi((hasil.message || 'Potensi duplikat.') + ' Jika ragu klik CANCEL, jika yakin klik OK.', () => this.pushItem(payload), () => this.batalProses()); return;
+    }
+    /*if (hasil.duplicate === true) { alert(hasil.message || 'Data pengeluaran yang persis sama sudah pernah di input.'); this.batalProses(); return; }
+    if (hasil.needs_confirmation === true || this.cekDuplikatItem(payload) !== null) {
+      this.showKonfirmasiDuplikasi(hasil.message || 'Potensi duplikat. Jika ragu klik CANCEL, jika yakin klik OK.', () => this.pushItem(payload), () => this.batalProses()); return;
+    }
+    this.pushItem(payload);*/
+  },
+    /*addItem() {
     if (this.state.saving) return;
     const payload = this.buildPayloadItem();
     if (!payload) return;
     if (this.cekDuplikatItem(payload) === null) { this.pushItem(payload); return; }
     this.showKonfirmasiDuplikasi('Potensi duplikat: data yang mirip sudah ada di daftar. Jika ragu klik CANCEL, jika yakin klik OK.', 
     () => this.pushItem(payload), () => this.batalProses());
-  },
+  },*/
   pushItem(payload) { this.state.items.push(payload); this.renderItemsTable(); this.resetFormPengeluaran(); },
   cekDuplikatItem(p) {
     let min = null;
@@ -411,7 +424,7 @@ const KeceJurnalOutJs = {
   handleSubmitPengeluaran() {
     if (this.state.saving) return;
     if (!this.state.items.length) return alert('Tambahkan minimal satu item pengeluaran.');
-    this.simpanSemua(false);
+    this.simpanSemua(true);
   },
   endSimpan() {
     const button = this.el.btnSimpanPengeluaran;
@@ -431,7 +444,8 @@ const KeceJurnalOutJs = {
       catch (err) { this.endSimpan(); this.handleError(err); return; }
       if (response && response.needs_confirmation === true) { 
         this.endSimpan(); 
-        this.showKonfirmasiDuplikasi(response.message || '[JS] Pastikan data ini belum pernah di input, jika ragu klik CANCEL.', () => this.simpanSemua(true), () => this.batalProses()); return; }
+        this.showKonfirmasiDuplikasi(response.message || '[JS] Pastikan data ini belum pernah di input, jika ragu klik CANCEL.', () => 
+        this.simpanSemua(true), () => this.batalProses()); return; }
       if (!response || response.success !== true) { this.endSimpan(); alert(response?.message || 'Data pengeluaran gagal disimpan.'); return; }
       this.state.saveIndex = i + 1;
     }
