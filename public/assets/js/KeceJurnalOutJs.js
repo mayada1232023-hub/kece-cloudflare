@@ -354,21 +354,8 @@ const KeceJurnalOutJs = {
     if (!hasil || hasil.success !== true) { alert(hasil?.message || 'Cek duplikasi gagal.'); return; }
     if (hasil.duplicate === true || hasil.needs_confirmation === true || this.cekDuplikatItem(payload) !== null) {
       this.showKonfirmasiDuplikasi((hasil.message || 'Potensi duplikat.') + ' Jika ragu klik CANCEL, jika yakin klik OK.', () => this.pushItem(payload), () => this.batalProses()); return;
-    }
-    /*if (hasil.duplicate === true) { alert(hasil.message || 'Data pengeluaran yang persis sama sudah pernah di input.'); this.batalProses(); return; }
-    if (hasil.needs_confirmation === true || this.cekDuplikatItem(payload) !== null) {
-      this.showKonfirmasiDuplikasi(hasil.message || 'Potensi duplikat. Jika ragu klik CANCEL, jika yakin klik OK.', () => this.pushItem(payload), () => this.batalProses()); return;
-    }
-    this.pushItem(payload);*/
+    } this.pushItem(payload);
   },
-    /*addItem() {
-    if (this.state.saving) return;
-    const payload = this.buildPayloadItem();
-    if (!payload) return;
-    if (this.cekDuplikatItem(payload) === null) { this.pushItem(payload); return; }
-    this.showKonfirmasiDuplikasi('Potensi duplikat: data yang mirip sudah ada di daftar. Jika ragu klik CANCEL, jika yakin klik OK.', 
-    () => this.pushItem(payload), () => this.batalProses());
-  },*/
   pushItem(payload) { this.state.items.push(payload); this.renderItemsTable(); this.resetFormPengeluaran(); },
   cekDuplikatItem(p) {
     let min = null;
@@ -394,7 +381,7 @@ const KeceJurnalOutJs = {
     this.showSection(this.el.btnDashboard);
     this.loadSaldoTersedia(() => { this.updatePreviewPengeluaran(); });
   },
-  },
+  
   removeItem(index) {
     if (this.state.saving || !Number.isInteger(index) || index < 0 || index >= this.state.items.length) return;
     this.state.items.splice(index, 1);
