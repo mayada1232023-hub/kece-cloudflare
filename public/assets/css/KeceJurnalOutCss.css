@@ -181,6 +181,11 @@ transition:background-color 0.2s;
 .rincian-table [data-remove-item] {padding:4px 10px;font-size:0.75rem;font-weight:600;color:#ffffff;background-color:#dc2626;border:none;border-radius:4px;cursor:pointer;transition:background-color 0.2s;}
 .rincian-table [data-remove-item]:hover {background-color:#b91c1c;}
 .rincian-table [data-remove-item]:disabled {opacity:0.6;cursor:not-allowed;}
+/*Petunjuk pengisian */
+.guide-box {margin-bottom:18px;padding:12px 16px;background-color:var(--primary-light);border:1px solid #bfdbfe;border-radius:var(--radius);}
+.guide-title {font-size:0.9rem;font-weight:600;color:var(--primary-color);cursor:pointer;}
+.guide-content {margin-top:10px;font-size:0.82rem;line-height:1.6;color:var(--text-main);}
+.guide-content p {margin-bottom:4px;}
 @media(max-width:480px) {
 body {padding:12px 8px;}
 .form-card {padding:15px;}
