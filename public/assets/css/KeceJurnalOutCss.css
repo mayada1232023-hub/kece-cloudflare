@@ -154,6 +154,9 @@ transition:background-color 0.2s;
 .btn-row {display:flex;flex-wrap:nowrap;gap:8px;margin-top:18px;}
 #btnTambahItem,#btnCukup,#btnDashboard,.btn-row #btnSimpanPengeluaran {
   display:block;flex:1 1 0;width:auto;max-width:none;min-width:0;min-height:38px;margin:0;padding:8px 6px;font-size:0.8rem;font-weight:600;border:none;border-radius:6px;cursor:pointer;transition:background-color 0.2s;white-space:nowrap;}
+#btnTambahItem {background-color:#16a34a;color:#ffffff;}
+#btnTambahItem:hover {background-color:#15803d;}
+#btnTambahItem:disabled:hover {background-color:#16a34a;}
 #btnCukup {background-color:#facc15;color:#0f172a;}
 #btnCukup:hover {background-color:#eab308;}
 #btnDashboard {background-color:#2563eb;color:#ffffff;}
