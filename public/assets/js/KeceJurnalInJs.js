@@ -1,9 +1,9 @@
 /*
 FILE        : KeceJurnalInJs.js
-REVISI      : REV Cloudflare 1.2
-TANGGAL REV : 26-12-2026
-JAM REV     : 16:11 WIB
-DESKRIPSI   : Flow baru pilih entry: pilihEntry, tampilkanEntry, kosongkanEntry; form Utama/Tambahan tampil sesuai tombol yang dipilih; form lain dikosongkan; resetAccessState mengembalikan tampilan awal. Payload dan pemeriksaan periode tidak diubah.
+REVISI      : REV Cloudflare 1.3
+TANGGAL REV : 30-12-2026
+JAM REV     : 17:26 WIB
+DESKRIPSI   : Setelah Simpan sukses, tombol Simpan, btnEntryUtama, dan btnEntryTambahan dihapus (safety); teks status disesuaikan. Bagian lain tidak diubah.
 KONTRAK     : cekAksesPemasukan(idKel, tglJurnalIn)
               simpanJurnalPemasukan(payload) - satu jenis per payload.
 STATUS      : Menunggu deploy dan pengujian.
@@ -397,11 +397,12 @@ const KeceJurnalInJs = {
       selesai();
       if (!response || response.success !== true) { this.handleSaveRejected(response, 'GABUNGAN'); return; }
       alert('Pemasukan berhasil disimpan.');
-      if (this.el.btnSimpanPemasukan) this.el.btnSimpanPemasukan.remove();
+    /*if (this.el.btnSimpanPemasukan) this.el.btnSimpanPemasukan.remove();*/
+      [this.el.btnSimpanPemasukan, this.el.btnEntryUtama, this.el.btnEntryTambahan].forEach(element => { if (element) element.remove(); });
       this.loadSaldoTersedia();
       this.resetFormInputs();
       this.resetAccessState();
-      this.setStatusPemeriksaan('Pilih pencatat dan tanggal transaksi untuk pemeriksaan berikutnya.');
+      this.setStatusPemeriksaan('Pemasukan tersimpan. Muat ulang halaman untuk entry berikutnya.');
     } catch (error) {
       selesai();
       this.handleSaveRejected({ message: error?.message || String(error), duplicate: false }, 'GABUNGAN');
