@@ -65,6 +65,7 @@ function renderLembagaList(data) {
     identitasSection.appendChild(createLembagaField("Nama PIC Lembaga", "text", "field-pic-lembaga", lembaga.pic_lembaga));
     identitasSection.appendChild(createLembagaField("No. Telepon / WhatsApp PIC", "text", "field-nohp-pic", lembaga.nohp_pic));
     identitasSection.appendChild(createLembagaField("Nomor Rekening", "text", "field-norek-lembaga", lembaga.norek_lembaga));
+    identitasSection.appendChild(createLembagaField("Total Insod Keluarga", "text", "field-tot-insod", lembaga.tot_insod_kel));
     var alamatSection = createLembagaSection("Alamat Lembaga");
     alamatSection.appendChild(createLembagaField("Provinsi", "text", "field-provinsi", lembaga.provinsi));
     alamatSection.appendChild(createLembagaField("Kabupaten / Kota", "text", "field-kab-kota", lembaga.kab_kota));
@@ -125,7 +126,7 @@ function createLembagaField(labelText, type, className, value) {
 // 4. EDIT DATA LEMBAGA
 // ============================================================
 function editLembaga(row, btnEdit) {
-  row.querySelectorAll("input").forEach(function(input) { input.disabled = false; });
+  row.querySelectorAll(".field-pic-lembaga, .field-nohp-pic").forEach(function(input) { input.disabled = false; });
   if (btnEdit) {
     btnEdit.textContent = "Simpan";
     btnEdit.className = "btn-simpan-lembaga";
@@ -153,6 +154,7 @@ async function simpanLembaga(row, btnSimpan) {
   };
   if (!data.nama_lembaga) { alert("Nama lembaga wajib diisi."); return; }
   if (!data.pic_lembaga) { alert("Nama PIC lembaga wajib diisi."); return; }
+  if (!data.nohp_pic) { alert("No. Telepon / WhatsApp PIC wajib diisi."); return; }
   console.log("[KeceLembagaList] Simpan:", data);
   if (btnSimpan) { btnSimpan.disabled = true; btnSimpan.textContent = "Menyimpan..."; }
   try {
