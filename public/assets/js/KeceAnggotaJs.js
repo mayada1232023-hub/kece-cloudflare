@@ -1,10 +1,10 @@
 /*
 FILE        : KeceAnggotaJs.js
-REVISI      : REV Cloudflare 1.1
-TANGGAL REV : 24-12-2026
-JAM REV     : 16:10 WIB
-DESKRIPSI   : Input data custom
-STATUS      : Konversi transport frontend; routing Router.gs sudah ada; menunggu deploy Apps Script dan pengujian.
+REVISI      : REV Cloudflare 1.2
+TANGGAL REV : 01-01-2027
+JAM REV     : 11:29 WIB
+DESKRIPSI   : Samakan flow dengan GAS Rev1.6: hasKeluargaRow, need_keluarga, isLainnya target_lain, handleKembali ke dashboard
+STATUS      : Menunggu deploy dan pengujian aktual.
 */
 async function requestKeceAnggota(payload) { const { action, ...data } = payload; return kecePanggil(action, data); }
 let currentStatusKel = "";
@@ -12,6 +12,7 @@ let existingMembers = [];
 let isDuplicateCheckPending = false;
 let dropdownsLoadedCount = 0;
 let isKeluargaLoaded = false;
+let hasKeluargaRow = false;
 const TOTAL_DROPDOWNS = 4;
 function sanitizePhoneInput(el) {
     if (!el) return;
@@ -21,7 +22,7 @@ function sanitizePhoneInput(el) {
 function normalizeLabel(value) { return String(value || "").trim().toLowerCase().replace(/\s+/g, "_"); }
 function isLainnya(value) {
     const normalized = normalizeLabel(value);
-    return normalized === "lainnya" || normalized === "lainnya_";
+    return normalized === "lainnya" || normalized === "lainnya_" || normalized === "target_lain";
 }
 function getSelectedLabel(selectEl) {
     if (!selectEl || !selectEl.selectedOptions || !selectEl.selectedOptions[0]) return "";
@@ -74,6 +75,7 @@ function onKeluargaLoaded(res) {
     if (res && res.success && res.data) {
         currentStatusKel = res.data.status_kel || "";
         existingMembers = res.data.existing_members || [];
+        hasKeluargaRow = res.data.has_keluarga === true;
         isKeluargaLoaded = true;
         checkReadyAndApplyFlow();
     } else {
@@ -221,7 +223,8 @@ async function handleFormSubmit(e) {
         status_custom: statusCustom,
         pendidikan: finalPendidikan,
         pendidikan_custom: pendidikanCustom,
-        tanggal_lahir: tglLahir
+        tanggal_lahir: tglLahir,
+        need_keluarga: !hasKeluargaRow
     };
     if (isDuplicateCheckPending) return;
     isDuplicateCheckPending = true;
@@ -271,4 +274,9 @@ function onFailure(err) {
     console.error("[handleFormSubmit] Server Error:", err);
     alert("Terjadi kesalahan sistem:\n" + (err && err.message ? err.message : err));
 }
-function handleKembali() { window.history.back(); }
+function handleKembali() {
+    const elIdKel = document.getElementById("id_kel");
+    const idKel = elIdKel ? elIdKel.value.trim() : "";
+    if (!idKel) { alert("ID Keluarga tidak ditemukan."); return; }
+    window.location.href = "/pages/KeceDashboardUser.html?id=" + encodeURIComponent(idKel);
+}
