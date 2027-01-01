@@ -36,6 +36,7 @@ body { margin: 0; padding: 28px 18px; background: var(--background); color: var(
 .field-input:disabled, .field-select:disabled { color: #8a96a5; background: #f1f4f7; cursor: not-allowed; }
 .field-input[readonly] { color: #526477; background: #f0f4f8; border-color: #dce4ec; cursor: default; }
 .field-input[readonly]:focus { box-shadow: none; }
+#containerNamaPartsLainnya .field-label { color: var(--primary); }
 /* ================= PARTS TABLE ================= */
 .table-responsive { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 9px; }
 .data-table { width: 100%; min-width: 620px; border-collapse: collapse; background: var(--white); font-size: 12px; }
