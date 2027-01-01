@@ -1,14 +1,15 @@
 /*
 FILE        : KeceAsetMaintenJs.js
-REVISI      : REV Cloudflare 1.1
-TANGGAL REV : 23-12-2026
-JAM REV     : 10:40 WIB
-DESKRIPSI   : Konversi penuh dari KeceAsetMaintenJs.html (REV-1.8, 29-11-2026, PASS): hapus tag script dan google.script; id_kel dari URL/sessionStorage; google.script.run diganti kecePanggil (api.js); payload prediksi/simpan dikirim {payload}; prediksi debounce 400 ms + pengaman hasil usang; flow parts, preview, dan simpan dipertahankan.
-BACKEND     : getJenisKendOptions, getMasterPartsKendOptions, getNamaAskendOptions, getHistoriMaintenanceTerakhir, getDetailMasterPartsKend, hitungPrediksiMaintenance, simpanMaintenanceKendaraan melalui Worker (proxy).
+REVISI      : REV Cloudflare 1.2
+TANGGAL REV : 01-01-2027
+JAM REV     : 09:50 WIB
+DESKRIPSI   : Samakan dengan KeceAsetMaintenJs.html GAS REV-2.1 (PASS): label entry custom (isLainnyaValue, pola KeceJurnalOut), cek anti duplikat saat Tambah via cekDuplikatParts (Tambah dan Cukup hilang setelah alert duplikat), km_per_hari readonly dari histori, getDetailMasterPartsKend + jenisKend, returnToDashboard ke /pages/KeceDashboardUser.html?id=. Sisa flow dan konversi kecePanggil (REV Cloudflare 1.1) dipertahankan.
+BACKEND     : getJenisKendOptions, getMasterPartsKendOptions, getNamaAskendOptions, getHistoriMaintenanceTerakhir, getDetailMasterPartsKend, cekDuplikatParts, hitungPrediksiMaintenance, simpanMaintenanceKendaraan melalui Worker (proxy).
 */
 const KeceAsetMaintenJs = {
   state: { idKel: '', idAskend: '', jenisKend: '', namaAskend: '', tglAkhirService: '', kmAkhir: 0, kmPerHari: 0, parts: [], initialized: false, saving: false, prediksiRequest: 0, prediksiTimer: null },
   el: {},
+  MSG_DUPLIKAT: 'Spare parts ini sudah diganti dan masih dalam masa Interval Kilometer dan Interval Waktu, klik Hapus.',
   // ============================================================
   // 1. INISIALISASI
   // ============================================================
@@ -59,6 +60,7 @@ const KeceAsetMaintenJs = {
     if (this.el.btnSimpanMaintenance) this.el.btnSimpanMaintenance.hidden = true;
     if (this.el.inputTglAkhirService) this.el.inputTglAkhirService.readOnly = true;
     if (this.el.inputKmAkhir) this.el.inputKmAkhir.readOnly = true;
+    if (this.el.inputKmPerHari) { this.el.inputKmPerHari.readOnly = true; this.el.inputKmPerHari.placeholder = 'Diisi otomatis dari data kendaraan'; }
     if (this.el.idAskend) this.el.idAskend.value = this.state.idAskend;
   },
   // ============================================================
@@ -167,6 +169,7 @@ const KeceAsetMaintenJs = {
       const data = response.data || {};
       const tglAkhirService = data.tgl_akhir_service ?? '';
       const kmAkhir = data.km_akhir ?? '';
+      const kmPerHari = data.km_per_hari ?? '';
       const adaTanggal = String(tglAkhirService).trim() !== '';
       const adaKilometer = String(kmAkhir).trim() !== '';
       this.state.tglAkhirService = tglAkhirService;
@@ -180,6 +183,10 @@ const KeceAsetMaintenJs = {
         this.el.inputKmAkhir.value = adaKilometer ? kmAkhir : '';
         this.el.inputKmAkhir.readOnly = adaKilometer;
         this.el.inputKmAkhir.disabled = false;
+      }
+      if (this.el.inputKmPerHari) {
+        this.el.inputKmPerHari.value = String(kmPerHari).trim() !== '' ? kmPerHari : '';
+        this.el.inputKmPerHari.readOnly = true;
       }
       this.updatePreviewMaintenance();
       this.loadPrediksiMaintenance();
@@ -197,6 +204,7 @@ const KeceAsetMaintenJs = {
     this.state.kmAkhir = 0;
     if (this.el.inputTglAkhirService) this.el.inputTglAkhirService.value = '';
     if (this.el.inputKmAkhir) this.el.inputKmAkhir.value = '';
+    if (this.el.inputKmPerHari) this.el.inputKmPerHari.value = '';
     if (this.el.inputTglNowService) this.el.inputTglNowService.value = '';
     if (this.el.inputKmNow) this.el.inputKmNow.value = '';
     this.clearPrediksiMaintenance();
@@ -237,6 +245,16 @@ const KeceAsetMaintenJs = {
       element.addEventListener('change', () => { this.updatePreviewMaintenance(); this.loadPrediksiMaintenance(); });
     });
     if (this.el.selectNamaParts) this.el.selectNamaParts.addEventListener('change', () => this.handleSelectParts());
+    if (this.el.selectNamaParts) {
+      this.el.selectNamaParts.addEventListener('change', () => {
+        const isLainnya = this.isLainnyaValue(this.el.selectNamaParts.value);
+        if (isLainnya) { this.showSection(this.el.containerNamaPartsLainnya); } else { this.hideSection(this.el.containerNamaPartsLainnya); }
+        if (this.el.inputNamaPartsLainnya) {
+          this.el.inputNamaPartsLainnya.required = isLainnya;
+          if (!isLainnya) { this.el.inputNamaPartsLainnya.value = ''; } else { this.el.inputNamaPartsLainnya.focus(); }
+        } this.updatePreviewMaintenance();
+      });
+    }
     this.bindAmountMasking(this.el.inputEstHargaParts);
     this.bindAmountMasking(this.el.inputQtyParts);
     if (this.el.btnTambahLagi) this.el.btnTambahLagi.addEventListener('click', () => this.addPart());
@@ -255,6 +273,7 @@ const KeceAsetMaintenJs = {
       this.updatePreviewMaintenance();
     });
   },
+  isLainnyaValue(value) { const val = String(value || '').trim().toLowerCase(); return val === 'lainnya' || val === 'lainnya_'; },
   async handleSelectParts() {
     const select = this.el.selectNamaParts;
     const selectedId = select?.value.trim() || '';
@@ -264,7 +283,7 @@ const KeceAsetMaintenJs = {
       return;
     }
     try {
-      const response = await kecePanggil('getDetailMasterPartsKend', { idPartsKend: selectedId });
+      const response = await kecePanggil('getDetailMasterPartsKend', { idPartsKend: selectedId, jenisKend: this.state.jenisKend });
       if (!response || response.success !== true || !response.data) { this.handleError(new Error(response?.message || 'Data master parts tidak tersedia.')); return; }
       const data = response.data;
       if (this.el.inputEstHargaParts) this.el.inputEstHargaParts.value = Number(data.est_biaya || 0).toLocaleString('id-ID');
@@ -273,20 +292,36 @@ const KeceAsetMaintenJs = {
     } catch (err) { this.handleError(err); }
   },
   // ============================================================
-  // 5. LOOPING PARTS
+  // 5. LOOPING PARTS DAN CEK DUPLIKAT SAAT TAMBAH
   // ============================================================
-  addPart() {
+  partKey(idParts, namaParts) { return this.isLainnyaValue(idParts) ? `${String(idParts).trim()}|${String(namaParts || '').trim().toLowerCase()}` : String(idParts).trim(); },
+  async addPart() {
     if (this.state.saving) return;
     const select = this.el.selectNamaParts;
     const idPartsKend = select?.value.trim() || '';
-    const namaParts = select?.options[select.selectedIndex]?.textContent.trim() || '';
+    const isLainnya = this.isLainnyaValue(idPartsKend);
+    const namaLainnya = this.el.inputNamaPartsLainnya?.value.trim() || '';
+    const namaParts = isLainnya ? namaLainnya : (select?.options[select.selectedIndex]?.textContent.trim() || '');
     const hargaParts = this.getCleanAmount(this.el.inputEstHargaParts);
     const qtyParts = this.getCleanAmount(this.el.inputQtyParts);
+    if (!this.state.idAskend) return alert('Pilih nama kendaraan.');
     if (!idPartsKend) return alert('Pilih spare part atau layanan.');
+    if (isLainnya && !namaLainnya) { alert('Nama maintenance lainnya wajib diisi.'); this.el.inputNamaPartsLainnya?.focus(); return; }
     if (hargaParts <= 0) return alert('Estimasi harga parts harus lebih besar dari nol.');
     if (qtyParts <= 0) return alert('Jumlah parts harus lebih besar dari nol.');
-    if (this.state.parts.some(item => item.id_parts_kend === idPartsKend)) { return alert('Spare part atau layanan tersebut sudah ada dalam daftar.'); }
-    const part = { id_parts_kend: idPartsKend, nama_parts: namaParts, est_harga_parts: hargaParts, qty_parts: qtyParts, est_tot_biaya: hargaParts * qtyParts };
+    if (this.state.parts.some(item => this.partKey(item.id_parts_kend, item.nama_parts_lainnya) === this.partKey(idPartsKend, namaLainnya))) return alert('Spare part atau layanan tersebut sudah ada dalam daftar.');
+    const part = { id_parts_kend: idPartsKend, nama_parts: namaParts, nama_parts_lainnya: isLainnya ? namaLainnya : '', est_harga_parts: hargaParts, qty_parts: qtyParts, est_tot_biaya: hargaParts * qtyParts, duplikat: false };
+    this.state.saving = true;
+    try {
+      const hasil = await kecePanggil('cekDuplikatParts', { idKel: this.state.idKel, idAskend: this.state.idAskend, idPartsKend: idPartsKend, namaLainnya: namaLainnya, tglNow: this.el.inputTglNowService?.value || '', kmNow: this.getCleanAmount(this.el.inputKmNow) });
+      this.state.saving = false;
+      if (!hasil || hasil.success !== true) { alert(hasil?.message || 'Cek duplikasi parts gagal.'); return; }
+      part.duplikat = hasil.duplikat === true;
+      this.pushPart(part);
+      if (part.duplikat) setTimeout(() => { alert(this.MSG_DUPLIKAT); this.hideSection(this.el.btnTambahLagi); this.hideSection(this.el.btnCukup); this.showSection(this.el.sectionPreviewMaintenance); }, 50);
+    } catch (err) { this.state.saving = false; this.handleError(err); }
+  },
+  pushPart(part) {
     this.state.parts.push(part);
     this.renderPartsTable();
     this.resetPartInput();
@@ -298,15 +333,14 @@ const KeceAsetMaintenJs = {
     if (!tbody) return;
     let html = '';
     this.state.parts.forEach((part, index) => {
-      html += `<tr><td>${index + 1}</td><td>${this.escapeHtml(part.nama_parts)}</td><td class="text-end">${this.formatRupiah(part.est_harga_parts)}</td><td class="text-end">${this.escapeHtml(part.qty_parts)}</td><td class="text-end">${this.formatRupiah(part.est_tot_biaya)}</td><td><button type="button" class="btn btn-danger btn-sm" data-remove-part="${index}">Hapus</button></td></tr>`;
+      html += `<tr><td>${index + 1}</td><td>${this.escapeHtml(part.nama_parts)}${part.duplikat ? ' (duplikat)' : ''}</td><td class="text-end">${this.formatRupiah(part.est_harga_parts)}</td><td class="text-end">${this.escapeHtml(part.qty_parts)}</td><td class="text-end">${this.formatRupiah(part.est_tot_biaya)}</td><td><button type="button" class="btn btn-danger btn-sm" data-remove-part="${index}">Hapus</button></td></tr>`;
     });
     tbody.innerHTML = html;
     tbody.querySelectorAll('[data-remove-part]').forEach(button => {
-    button.addEventListener('click', () => this.removePart(Number(button.dataset.removePart)));
+      button.addEventListener('click', () => this.removePart(Number(button.dataset.removePart)));
     });
     const total = this.getTotalBiaya();
     if (this.el.totalBiaya) this.el.totalBiaya.textContent = this.formatRupiah(total);
-    /* if (this.el.inputEstTotBiayaPreview) this.el.inputEstTotBiayaPreview.value = total;*/
     if (this.el.estTotBiaya) this.el.estTotBiaya.value = total;
     this.showSection(this.el.containerTabelParts);
   },
@@ -321,10 +355,14 @@ const KeceAsetMaintenJs = {
     if (this.el.selectNamaParts) this.el.selectNamaParts.value = '';
     if (this.el.inputEstHargaParts) this.el.inputEstHargaParts.value = '';
     if (this.el.inputQtyParts) this.el.inputQtyParts.value = '';
+    if (this.el.inputNamaPartsLainnya) { this.el.inputNamaPartsLainnya.value = ''; this.el.inputNamaPartsLainnya.required = false; }
+    this.hideSection(this.el.containerNamaPartsLainnya);
   },
   finishParts() {
     if (!this.state.parts.length) return alert('Tambahkan minimal satu spare part atau layanan.');
-    this.hideSection(this.el.sectionMultiPartOps);
+    if (this.state.parts.some(part => part.duplikat)) return alert(this.MSG_DUPLIKAT);
+    this.hideSection(this.el.btnTambahLagi);
+    this.hideSection(this.el.btnCukup);
     this.showSection(this.el.sectionPreviewMaintenance);
     this.showSection(this.el.sectionIntervalPrediksi);
     if (this.el.btnSimpanMaintenance) { this.el.btnSimpanMaintenance.hidden = false; this.el.btnSimpanMaintenance.style.removeProperty('display'); }
@@ -337,6 +375,7 @@ const KeceAsetMaintenJs = {
   // ============================================================
   // 6. PREVIEW DAN PREDIKSI MAINTENANCE
   // ============================================================
+  getKmPerHari() { return Number(this.el.inputKmPerHari?.value) || 0; },
   updatePreviewMaintenance() {
     const hargaParts = this.getCleanAmount(this.el.inputEstHargaParts);
     const qtyParts = this.getCleanAmount(this.el.inputQtyParts);
@@ -345,7 +384,7 @@ const KeceAsetMaintenJs = {
     if (this.el.inputEstTotBiayaPreview) this.el.inputEstTotBiayaPreview.value = totalItem;
     if (this.el.estTotBiaya) this.el.estTotBiaya.value = totalTransaksi;
     if (this.el.totalBiaya) this.el.totalBiaya.textContent = this.formatRupiah(totalTransaksi);
-    this.state.kmPerHari = this.getCleanAmount(this.el.inputKmPerHari);
+    this.state.kmPerHari = this.getKmPerHari();
   },
   loadPrediksiMaintenance() {
     clearTimeout(this.state.prediksiTimer);
@@ -402,8 +441,8 @@ const KeceAsetMaintenJs = {
       km_akhir: this.el.inputKmAkhir?.value.trim() ? this.getCleanAmount(this.el.inputKmAkhir) : '',
       tgl_now_service: this.el.inputTglNowService?.value.trim() || '',
       km_now: this.getCleanAmount(this.el.inputKmNow),
-      km_per_hari: this.getCleanAmount(this.el.inputKmPerHari),
-      parts: this.state.parts.map(part => ({ id_parts_kend: part.id_parts_kend, nama_parts: part.nama_parts, est_harga_parts: part.est_harga_parts, qty_parts: part.qty_parts, est_tot_biaya: part.est_tot_biaya })),
+      km_per_hari: this.getKmPerHari(),
+      parts: this.state.parts.map(part => ({ id_parts_kend: part.id_parts_kend, nama_parts: part.nama_parts, nama_parts_lainnya: part.nama_parts_lainnya || '', est_harga_parts: part.est_harga_parts, qty_parts: part.qty_parts, est_tot_biaya: part.est_tot_biaya })),
       est_tot_biaya: total,
       catatan: this.el.inputCatatan?.value.trim() || ''
     };
@@ -418,6 +457,7 @@ const KeceAsetMaintenJs = {
     if (!payload.km_now || payload.km_now <= 0) return alert('Kilometer maintenance harus lebih besar dari nol.');
     if (!payload.km_per_hari || payload.km_per_hari <= 0) return alert('KM per hari harus lebih besar dari nol.');
     if (!payload.parts.length) return alert('Tambahkan minimal satu spare part atau layanan.');
+    if (this.state.parts.some(part => part.duplikat)) return alert(this.MSG_DUPLIKAT);
     if (payload.est_tot_biaya <= 0) return alert('Total estimasi biaya harus lebih besar dari nol.');
     this.simpanMaintenance(payload);
   },
@@ -467,7 +507,11 @@ const KeceAsetMaintenJs = {
     if (this.el.outcomeMessage) this.el.outcomeMessage.textContent = message;
     else alert('Terjadi kesalahan: ' + message);
   },
-  returnToDashboard() { window.history.back(); }
+  returnToDashboard() {
+    const idKel = this.state.idKel;
+    if (!idKel) { alert('ID Keluarga tidak ditemukan.'); return; }
+    window.location.href = `/pages/KeceDashboardUser.html?id=${encodeURIComponent(idKel)}`;
+  }
 };
 (function initKeceAsetMainten() {
   const start = () => KeceAsetMaintenJs.init();
