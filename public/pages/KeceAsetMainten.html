@@ -62,6 +62,11 @@ DESKRIPSI   : Konversi dari REV-1.0 (28-11-2026, PASS): hapus sintaks template i
             <input type="number" id="inputKmAkhir" name="km_akhir" class="field-input" min="0" readonly>
             <small class="form-description">Diisi otomatis dari histori maintenance kendaraan.</small>
           </div>
+          <div class="field">
+            <label class="field-label" for="inputKmPerHari">Rata-rata Penggunaan Kendaraan (KM/Hari)</label>
+            <input type="number" id="inputKmPerHari" name="km_per_hari" class="field-input" min="0.01" step="0.01" placeholder="Contoh: 100" required>
+            <small class="form-description">Digunakan sistem untuk memperkirakan waktu tercapainya interval kilometer.</small>
+          </div>
         </section>
         <!-- ============ MAINTENANCE SEKARANG ============ -->
         <section class="form-section" id="sectionMaintenanceSekarang">
@@ -74,11 +79,7 @@ DESKRIPSI   : Konversi dari REV-1.0 (28-11-2026, PASS): hapus sintaks template i
             <label class="field-label" for="inputKmNow">Kilometer Sekarang (KM)</label>
             <input type="number" id="inputKmNow" name="km_now" class="field-input" min="0" step="1" placeholder="Masukkan odometer saat ini" required>
           </div>
-          <div class="field">
-            <label class="field-label" for="inputKmPerHari">Rata-rata Penggunaan Kendaraan (KM/Hari)</label>
-            <input type="number" id="inputKmPerHari" name="km_per_hari" class="field-input" min="0.01" step="0.01" placeholder="Contoh: 100" required>
-            <small class="form-description">Digunakan sistem untuk memperkirakan waktu tercapainya interval kilometer.</small>
-          </div>
+          
         </section>
         <!-- ============ SPARE PART / LAYANAN ============ -->
         <section class="form-section" id="sectionPartsMaintenance">
